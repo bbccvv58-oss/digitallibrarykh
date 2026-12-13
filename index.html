@@ -1552,7 +1552,7 @@
       }
     };
 
-    window.handleReaderDropdownAuthAction = async function() {
+   window.handleReaderDropdownAuthAction = async function() {
       closeReaderProfileDropdown();
       const isLoggedIn = !!(currentUser && !currentUser.isAnonymous);
       if (isLoggedIn) {
@@ -1562,7 +1562,9 @@
           updateReaderProfileUI();
           showToast('បានចាកចេញពីគណនី');
           if (activeReaderBook) {
+            renderReaderChapterSelect();
             await renderCurrentChapterContent();
+
           }
         } catch (err) {
           console.warn(err);
@@ -4015,10 +4017,8 @@
         }
       }
 
-      const selectEl = document.getElementById('chapter-select');
-      selectEl.innerHTML = book.chapters.map((ch, idx) => `
-        <option value="${idx}">${ch.isLocked ? '🔒 ' : ''}${escapeHTML(ch.title)}</option>
-      `).join('');
+      renderReaderChapterSelect();
+
 
       await renderCurrentChapterContent();
 
@@ -4029,11 +4029,25 @@
       }
     };
 
+       function renderReaderChapterSelect() {
+      if (!activeReaderBook) return;
+      const selectEl = document.getElementById('chapter-select');
+      if (!selectEl) return;
+      const unlocked = canReadLockedChapter();
+
+      selectEl.innerHTML = activeReaderBook.chapters.map((ch, idx) => {
+        const lockIcon = ch.isLocked ? (unlocked ? '🔓 ' : '🔒 ') : '';
+        return `<option value="${idx}">${lockIcon}${escapeHTML(ch.title)}</option>`;
+      }).join('');
+      selectEl.value = activeChapterIndex;
+    }
+
     window.closeReader = function() {
       document.getElementById('reader-view').classList.add('hidden');
       closeReaderProfileDropdown();
       document.body.style.overflow = '';
       renderContinueReading();
+
     };
 
     window.openCommentsFromReader = function() {
