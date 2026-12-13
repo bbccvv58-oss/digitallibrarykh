@@ -1240,11 +1240,18 @@
             <div>
               <h4 class="text-sm font-bold text-slate-800">ជំពូកសៀវភៅ (Chapters, GitHub Raw Links &amp; Lock)</h4>
               <p class="text-xs text-slate-500">បញ្ចូលតំណភ្ជាប់ GitHub Raw URL និងអាចធីក "ចាក់សោជំពូក" ដើម្បីតម្រូវឱ្យអ្នកអាន Login មុនអានពេញ</p>
+                        </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-300 cursor-pointer select-none transition">
+                <input type="checkbox" id="lock-all-chapters-checkbox" onchange="toggleLockAllChapters(this.checked)" class="rounded text-emerald-700 focus:ring-emerald-600" />
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-700"></i>
+                <span>ចាក់សោទាំងអស់</span>
+              </label>
+              <button type="button" onclick="addChapterInputBlock()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>បន្ថែមជំពូកថ្មី</span>
+              </button>
             </div>
-            <button type="button" onclick="addChapterInputBlock()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold border border-emerald-200 transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>បន្ថែមជំពូកថ្មី</span>
-            </button>
           </div>
 
           <div id="chapters-builder-container" class="space-y-4">
@@ -3769,6 +3776,26 @@
       }
     };
 
+        window.toggleLockAllChapters = function(isChecked) {
+      const checkboxes = document.querySelectorAll('#chapters-builder-container .chapter-locked-field');
+      checkboxes.forEach(cb => {
+        cb.checked = isChecked;
+      });
+    };
+
+    function syncLockAllCheckboxState() {
+      const masterCb = document.getElementById('lock-all-chapters-checkbox');
+      if (!masterCb) return;
+      const checkboxes = Array.from(document.querySelectorAll('#chapters-builder-container .chapter-locked-field'));
+      masterCb.checked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
+    }
+
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.classList.contains('chapter-locked-field')) {
+        syncLockAllCheckboxState();
+      }
+    });
+
     window.removeChapterInputBlock = function(btn) {
       const container = document.getElementById('chapters-builder-container');
       if (container.children.length <= 1) {
@@ -3777,7 +3804,9 @@
       }
       btn.closest('.chapter-input-block').remove();
       renumberChapterBlocks();
+      syncLockAllCheckboxState();
     };
+
 
     function renumberChapterBlocks() {
       const blocks = document.querySelectorAll('#chapters-builder-container .chapter-input-block');
