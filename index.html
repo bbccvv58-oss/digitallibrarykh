@@ -4039,7 +4039,8 @@
 
       document.getElementById('chapter-select').value = activeChapterIndex;
       document.getElementById('reader-chapter-badge').textContent = `ជំពូកទី ${toKhmerNum(activeChapterIndex + 1)} នៃ ${toKhmerNum(totalChapters)}`;
-      document.getElementById('reader-chapter-title').textContent = isGateLocked
+      document.getElementById('reader-chapter-title').textContent = chapter.title;
+
       document.getElementById('bottom-chapter-indicator').textContent = `${toKhmerNum(activeChapterIndex + 1)} / ${toKhmerNum(totalChapters)}`;
 
       const lockedPill = document.getElementById('reader-locked-pill');
