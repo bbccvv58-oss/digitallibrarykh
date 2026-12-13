@@ -2341,8 +2341,10 @@
             openBookDetailModal(activeDetailBookId);
           }
           if (activeReaderBook) {
+            renderReaderChapterSelect();
             renderReaderInlineComments();
           }
+
         });
 
         trackSiteVisitor();
