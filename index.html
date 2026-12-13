@@ -897,7 +897,6 @@
               </span>
               <span id="reader-locked-pill" class="hidden inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 border border-amber-500/30">
                 <i data-lucide="lock" class="w-3 h-3"></i>
-                <span>ជាប់សោ (Teaser)</span>
               </span>
             </div>
             <div id="reader-pdf-list" class="hidden flex flex-wrap items-center gap-1.5"></div>
@@ -4040,9 +4039,7 @@
 
       document.getElementById('chapter-select').value = activeChapterIndex;
       document.getElementById('reader-chapter-badge').textContent = `ជំពូកទី ${toKhmerNum(activeChapterIndex + 1)} នៃ ${toKhmerNum(totalChapters)}`;
-      document.getElementById('reader-chapter-title').textContent = isGateLocked
-        ? `${chapter.title} (Teaser)`
-        : chapter.title;
+      document.getElementById('reader-chapter-title').textContent = isGateLocked;
       document.getElementById('bottom-chapter-indicator').textContent = `${toKhmerNum(activeChapterIndex + 1)} / ${toKhmerNum(totalChapters)}`;
 
       const lockedPill = document.getElementById('reader-locked-pill');
