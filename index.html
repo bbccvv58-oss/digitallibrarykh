@@ -1366,72 +1366,162 @@
 
 
   <!-- ==========================================
-        VIP UPGRADE & KHQR PAYMENT MODAL
+        VIP UPGRADE & KHQR PAYMENT MODAL (RETRO CARD STYLE)
   =========================================== -->
-  <div id="vip-upgrade-modal" onclick="if (event.target === this) closeVipUpgradeModal()" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-600 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-            <i data-lucide="crown" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base sm:text-lg font-bold">ដំឡើងគណនីសមាជិក VIP</h3>
-            <p class="text-xs text-amber-100">បើកអានគ្រប់ជំពូក VIP ទាំងអស់ដោយគ្មានដែនកំណត់</p>
-          </div>
+  <div id="vip-upgrade-modal" onclick="if (event.target === this) closeVipUpgradeModal()" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-sm">
+    <div class="bg-[#f4efe6] rounded-3xl shadow-2xl max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden border-2 border-slate-900">
+      
+      <!-- Top Header -->
+      <div class="px-5 sm:px-7 py-4 bg-[#ebe4d7] border-b-2 border-slate-900/15 flex items-center justify-between shrink-0">
+        <button type="button" onclick="closeVipUpgradeModal()" title="ត្រឡប់ក្រោយ" class="w-8 h-8 rounded-full bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 flex items-center justify-center transition">
+          <i data-lucide="home" class="w-4 h-4"></i>
+        </button>
+        <div class="text-center">
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">ការទូទាត់សមាជិក VIP</h3>
+          <p class="text-xs font-medium text-slate-600 mt-0.5">KHQR • Bakong • Secure Checkout</p>
         </div>
-        <button type="button" onclick="closeVipUpgradeModal()" class="p-2 rounded-xl hover:bg-white/20 transition">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button type="button" onclick="closeVipUpgradeModal()" aria-label="បិទ" class="w-8 h-8 rounded-full bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4">
-        <!-- ជម្រើសកញ្ចប់ VIP ទាំង 4 -->
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-2">១. ជ្រើសរើសកញ្ចប់ VIP៖</label>
-          <div class="grid grid-cols-2 gap-2" id="vip-plans-grid">
-            <button type="button" onclick="selectVipPlan(1, 1.5, '១ ខែ ($1.5)')" data-vip-months="1" class="vip-plan-btn p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-left transition">
-              <div class="text-xs font-bold text-slate-800">១ ខែ (1 Month)</div>
-              <div class="text-base font-extrabold text-amber-700 mt-0.5">$1.50</div>
-            </button>
-            <button type="button" onclick="selectVipPlan(3, 3, '៣ ខែ ($3)')" data-vip-months="3" class="vip-plan-btn p-3 rounded-xl border border-stone-200 hover:border-amber-400 bg-white text-left transition">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-800">៣ ខែ (3 Months)</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ពេញនិយម</span>
+      <!-- Scrollable Body -->
+      <div class="p-4 sm:p-7 overflow-y-auto space-y-6">
+        
+        <!-- Step 1: 4 Plan Cards Grid -->
+        <div id="vip-step-plans" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="vip-plans-grid">
+            
+            <!-- Plan 1: 1 Month -->
+            <div onclick="selectVipPlan(1, 1.5, '១ ខែ ($1.5)')" data-vip-months="1" class="vip-plan-btn cursor-pointer rounded-2xl border-2 border-slate-900 bg-[#c83e2b] text-white p-4 shadow-[4px_4px_0px_#0f172a] transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <h4 class="text-base font-extrabold leading-tight">សមាជិក (1ខែ)</h4>
+                  <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/20">STARTER</span>
+                </div>
+                <p class="text-[11px] opacity-85 mt-1">អានបានគ្រប់ជំពូក VIP</p>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-2xl font-black">$1.50</span>
+                  <span class="text-xs opacity-80">/ 30ថ្ងៃ</span>
+                </div>
+                <div class="vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#f4efe6] text-slate-900 text-xs font-extrabold text-center transition">
+                  បានជ្រើសរើស ✓
+                </div>
               </div>
-              <div class="text-base font-extrabold text-slate-900 mt-0.5">$3.00</div>
-            </button>
-            <button type="button" onclick="selectVipPlan(18, 15, '១៨ ខែ ($15)')" data-vip-months="18" class="vip-plan-btn p-3 rounded-xl border border-stone-200 hover:border-amber-400 bg-white text-left transition">
-              <div class="text-xs font-bold text-slate-800">១៨ ខែ (18 Months)</div>
-              <div class="text-base font-extrabold text-slate-900 mt-0.5">$15.00</div>
-            </button>
-            <button type="button" onclick="selectVipPlan(36, 25, '៣៦ ខែ ($25)')" data-vip-months="36" class="vip-plan-btn p-3 rounded-xl border border-stone-200 hover:border-amber-400 bg-white text-left transition">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-800">៣៦ ខែ (36 Months)</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">ចំណេញបំផុត</span>
+              <ul class="mt-4 pt-3 border-t border-current/15 space-y-1.5 text-[11px] font-medium">
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-white/25 inline-flex items-center justify-center text-[9px]">✓</span> រយៈពេល 30ថ្ងៃ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-white/25 inline-flex items-center justify-center text-[9px]">✓</span> បើកអានគ្រប់សៀវភៅ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-white/25 inline-flex items-center justify-center text-[9px]">✓</span> គ្មានដែនកំណត់</li>
+              </ul>
+            </div>
+
+            <!-- Plan 2: 3 Months -->
+            <div onclick="selectVipPlan(3, 3, '៣ ខែ ($3)')" data-vip-months="3" class="vip-plan-btn cursor-pointer rounded-2xl border-2 border-slate-900 bg-[#f4efe6] text-slate-900 p-4 shadow-[4px_4px_0px_#0f172a] hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <h4 class="text-base font-extrabold leading-tight">សមាជិក (3ខែ)</h4>
+                  <span class="text-[9px] font-extrabold uppercase tracking-wider text-[#c83e2b]">POPULAR</span>
+                </div>
+                <p class="text-[11px] opacity-75 mt-1">ពេញនិយមសម្រាប់អ្នកអាន</p>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-2xl font-black">$3.00</span>
+                  <span class="text-xs opacity-75">/ 90ថ្ងៃ</span>
+                </div>
+                <div class="vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#1a1a1a] text-white text-xs font-extrabold text-center transition">
+                  ជ្រើសរើសគម្រោងនេះ
+                </div>
               </div>
-              <div class="text-base font-extrabold text-slate-900 mt-0.5">$25.00</div>
-            </button>
+              <ul class="mt-4 pt-3 border-t border-current/15 space-y-1.5 text-[11px] font-medium">
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> រយៈពេល 90ថ្ងៃ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> បើកអានគ្រប់សៀវភៅ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> សន្សំសំចៃ 33%</li>
+              </ul>
+            </div>
+
+            <!-- Plan 3: 18 Months -->
+            <div onclick="selectVipPlan(18, 15, '១៨ ខែ ($15)')" data-vip-months="18" class="vip-plan-btn cursor-pointer rounded-2xl border-2 border-slate-900 bg-[#f4efe6] text-slate-900 p-4 shadow-[4px_4px_0px_#0f172a] hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <h4 class="text-base font-extrabold leading-tight">សមាជិក (18ខែ)</h4>
+                  <span class="text-[9px] font-extrabold uppercase tracking-wider text-[#c83e2b]">BEST DEAL</span>
+                </div>
+                <p class="text-[11px] opacity-75 mt-1">អានបាន 1ឆ្នាំកន្លះពេញ</p>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-2xl font-black">$15.00</span>
+                  <span class="text-xs opacity-75">/ 540ថ្ងៃ</span>
+                </div>
+                <div class="vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#1a1a1a] text-white text-xs font-extrabold text-center transition">
+                  ជ្រើសរើសគម្រោងនេះ
+                </div>
+              </div>
+              <ul class="mt-4 pt-3 border-t border-current/15 space-y-1.5 text-[11px] font-medium">
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> រយៈពេល 18ខែ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> បើកអានគ្រប់សៀវភៅ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> សន្សំសំចៃ 44%</li>
+              </ul>
+            </div>
+
+            <!-- Plan 4: 36 Months -->
+            <div onclick="selectVipPlan(36, 25, '៣៦ ខែ ($25)')" data-vip-months="36" class="vip-plan-btn cursor-pointer rounded-2xl border-2 border-slate-900 bg-[#f4efe6] text-slate-900 p-4 shadow-[4px_4px_0px_#0f172a] hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-1">
+                  <h4 class="text-base font-extrabold leading-tight">សមាជិក (36ខែ)</h4>
+                  <span class="text-[9px] font-extrabold uppercase tracking-wider text-[#c83e2b]">BEST VALUE</span>
+                </div>
+                <p class="text-[11px] opacity-75 mt-1">អានបាន 3ឆ្នាំពេញ</p>
+                <div class="mt-3 flex items-baseline gap-1">
+                  <span class="text-2xl font-black">$25.00</span>
+                  <span class="text-xs opacity-75">/ 1080ថ្ងៃ</span>
+                </div>
+                <div class="vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#1a1a1a] text-white text-xs font-extrabold text-center transition">
+                  ជ្រើសរើសគម្រោងនេះ
+                </div>
+              </div>
+              <ul class="mt-4 pt-3 border-t border-current/15 space-y-1.5 text-[11px] font-medium">
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> រយៈពេល 3ឆ្នាំ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> បើកអានគ្រប់សៀវភៅ</li>
+                <li class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]">✓</span> ចំណេញបំផុត 54%</li>
+              </ul>
+            </div>
+
+          </div>
+
+          <!-- Big Red "បន្តទៅទូទាត់" Button -->
+          <button type="button" onclick="showVipCheckoutStep()" class="w-full py-3.5 px-6 rounded-2xl border-2 border-slate-900 bg-[#c83e2b] hover:bg-[#b23423] text-white font-extrabold text-sm sm:text-base shadow-[4px_4px_0px_#0f172a] active:translate-y-0.5 transition">
+            បន្តទៅទូទាត់
+          </button>
+        </div>
+
+        <!-- Step 2: KHQR & Telegram Checkout Box -->
+        <div id="vip-step-checkout" class="hidden space-y-4">
+          <button type="button" onclick="showVipPlansStep()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-900">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>ត្រឡប់ទៅជ្រើសរើសកញ្ចប់វិញ</span>
+          </button>
+
+          <div class="rounded-2xl border-2 border-slate-900 bg-white p-5 sm:p-6 shadow-[4px_4px_0px_#0f172a] flex flex-col sm:flex-row items-center gap-6">
+            <div class="w-48 sm:w-52 shrink-0 rounded-xl overflow-hidden border-2 border-slate-900 bg-white">
+              <img src="KHQR.JPG" alt="ACLEDA KHQR Payment" class="w-full h-auto object-contain" />
+            </div>
+            <div class="flex-1 text-center sm:text-left space-y-3.5">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold border border-amber-300">
+                  ទឹកប្រាក់ត្រូវទូទាត់៖ <span id="selected-vip-price-label" class="text-[#c83e2b] font-black">$1.50</span>
+                </span>
+                <h4 class="text-lg font-extrabold text-slate-900 mt-2">ស្កេន KHQR ដើម្បីទូទាត់ប្រាក់</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  គណនីរបស់អ្នក៖ <strong id="vip-user-email-display" class="text-slate-900">សូម Login ជាមុន</strong><br/>
+                  បន្ទាប់ពីស្កេនបង់ប្រាក់រួច សូមចុចប៊ូតុងក្រហមខាងក្រោម ដើម្បីផ្ញើវិក្កយបត្រទៅ Admin តាម Telegram។
+                </p>
+              </div>
+              <a id="vip-telegram-send-btn" href="https://t.me/digitallibrarykhmer" target="_blank" rel="noopener noreferrer" onclick="handleVipTelegramClick(event)" class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl border-2 border-slate-900 bg-[#c83e2b] hover:bg-[#b23423] text-white font-extrabold text-sm shadow-[3px_3px_0px_#0f172a] active:translate-y-0.5 transition">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>ផ្ញើវិក្កយបត្របង់ប្រាក់តាម Telegram</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        <!-- រូបភាព KHQR.JPG -->
-        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-center space-y-2">
-          <p class="text-xs font-bold text-slate-700">២. ស្កេន KHQR ខាងក្រោមដើម្បីទូទាត់ (<span id="selected-vip-price-label" class="text-amber-700">$1.50</span>)</p>
-          <div class="max-w-[230px] mx-auto rounded-xl overflow-hidden border border-stone-200 shadow-sm bg-white">
-            <img src="KHQR.JPG" alt="ACLEDA KHQR Payment" class="w-full h-auto object-contain" />
-          </div>
-          <p class="text-[11px] text-slate-500">គណនីរបស់អ្នក៖ <strong id="vip-user-email-display" class="text-slate-800">សូម Login ជាមុន</strong></p>
-        </div>
-
-        <!-- ប៊ូតុងផ្ញើវិក្កយបត្រទៅ Telegram -->
-        <div class="space-y-2">
-          <a id="vip-telegram-send-btn" href="https://t.me/digitallibrarykhmer" target="_blank" rel="noopener noreferrer" onclick="handleVipTelegramClick(event)" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-md transition">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>ផ្ញើវិក្កយបត្របង់ប្រាក់តាម Telegram</span>
-          </a>
-          <p class="text-[11px] text-center text-slate-500">បន្ទាប់ពីផ្ញើរូបភាពវិក្កយបត្រក្នុង Telegram Admin នឹងបើក VIP ជូនភ្លាមៗ!</p>
-        </div>
       </div>
     </div>
   </div>
@@ -1489,6 +1579,68 @@
   </div>
 
 
+  <!-- ==========================================
+        ACCOUNT & SECURITY MODAL (គណនី & សុវត្ថិភាព)
+  =========================================== -->
+  <div id="account-security-modal" onclick="if (event.target === this) closeAccountSecurityModal()" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-3 sm:p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center">
+            <i data-lucide="user-cog" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold">គណនី &amp; សុវត្ថិភាព</h3>
+            <p class="text-xs text-emerald-300/80">គ្រប់គ្រងព័ត៌មានផ្ទាល់ខ្លួន និងសុវត្ថិភាពគណនី</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAccountSecurityModal()" class="p-2 rounded-xl text-emerald-200 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <!-- ព័ត៌មានគណនី & ស្ថានភាព VIP -->
+        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2.5 text-xs sm:text-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">អ៊ីមែល (Email)៖</span>
+            <span id="sec-modal-email" class="font-bold text-slate-800">—</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">វិធីចូលគណនី៖</span>
+            <span id="sec-modal-provider" class="font-semibold text-slate-700">—</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">ស្ថានភាពសមាជិក៖</span>
+            <span id="sec-modal-vip-badge" class="px-2 py-0.5 rounded-md font-bold text-xs bg-stone-200 text-slate-700">សមាជិកធម្មតា</span>
+          </div>
+        </div>
+
+        <!-- កែឈ្មោះបង្ហាញ (Display Name) -->
+        <form onsubmit="handleUpdateReaderDisplayName(event)" class="space-y-2.5">
+          <label class="block text-xs font-bold text-slate-700">ឈ្មោះបង្ហាញ (Display Name)</label>
+          <div class="flex gap-2">
+            <input type="text" id="sec-modal-name-input" required minlength="2" maxlength="40" placeholder="បញ្ចូលឈ្មោះថ្មី..." class="flex-1 px-3.5 py-2 rounded-xl border border-stone-200 text-sm outline-none focus:border-emerald-600" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition shrink-0">
+              រក្សាទុក
+            </button>
+          </div>
+        </form>
+
+        <!-- ប្តូរលេខសម្ងាត់ (សម្រាប់គណនី Email) -->
+        <div id="sec-modal-password-box" class="pt-3 border-t border-stone-200 space-y-2">
+          <label class="block text-xs font-bold text-slate-700">សុវត្ថិភាពលេខសម្ងាត់</label>
+          <p class="text-xs text-slate-500">ផ្ញើតំណភ្ជាប់កំណត់លេខសម្ងាត់ថ្មីទៅកាន់អ៊ីមែលរបស់អ្នក។</p>
+          <button type="button" onclick="sendReaderPasswordResetFromModal()" class="w-full py-2.5 px-4 rounded-xl border border-stone-300 hover:bg-stone-50 text-slate-800 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+            <i data-lucide="key-round" class="w-4 h-4 text-emerald-700"></i>
+            <span>ផ្ញើតំណភ្ជាប់ប្តូរលេខសម្ងាត់តាម Email</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <!-- Toast Notification -->
   <div id="toast-notification" class="fixed bottom-5 right-5 z-[70] transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
@@ -1497,7 +1649,7 @@
 
 
   <!-- ==========================================
-        FIREBASE & APPLICATION LOGIC (GitHub Raw URL + Multiple PDFs + Audio + Free/Login/VIP Lock + Single Card Auth + Profile Dropdown + Track Viewer + In-Reader Comments + VIP KHQR Payment)
+        FIREBASE & APPLICATION LOGIC
   =========================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1534,7 +1686,6 @@
     let likedBooks = JSON.parse(localStorage.getItem('khmer_lib_liked_books') || '[]');
     let lastRead = JSON.parse(localStorage.getItem('khmer_lib_last_read') || 'null');
 
-    // បញ្ជី UID របស់ Admin
     const ADMIN_UIDS = [
       'gzbWVDaM41ZyWIeVgEcY8ICxpXx1'
     ];
@@ -1551,7 +1702,6 @@
     let activeReaderBook = null;
     let activeChapterIndex = 0;
 
-    // Book Card Audio Player State
     const cardAudioPlayer = new Audio();
     let playingCardAudioKey = null;
 
@@ -1711,14 +1861,72 @@
 
     window.openAccountSecurityFromReader = function() {
       closeReaderProfileDropdown();
-      if (isAdmin) {
-        openAdminSettingsModal();
-      } else if (currentUser && !currentUser.isAnonymous && currentUser.email) {
-        sendPasswordResetEmail(auth, currentUser.email)
-          .then(() => showToast('បានផ្ញើតំណប្តូរលេខសម្ងាត់ទៅ ' + currentUser.email))
-          .catch(() => openReaderAuthModal('login'));
-      } else {
+      if (!currentUser || currentUser.isAnonymous) {
         openReaderAuthModal('login');
+        return;
+      }
+
+      const emailEl = document.getElementById('sec-modal-email');
+      const providerEl = document.getElementById('sec-modal-provider');
+      const vipBadgeEl = document.getElementById('sec-modal-vip-badge');
+      const nameInputEl = document.getElementById('sec-modal-name-input');
+      const pwdBoxEl = document.getElementById('sec-modal-password-box');
+
+      const isGoogle = currentUser.providerData.some(p => p.providerId === 'google.com');
+      if (emailEl) emailEl.textContent = currentUser.email || '—';
+      if (providerEl) providerEl.textContent = isGoogle ? 'Google Account' : 'Email & Password';
+      if (nameInputEl) nameInputEl.value = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : '');
+
+      if (vipBadgeEl) {
+        if (isAdmin) {
+          vipBadgeEl.textContent = 'Admin (VIP អចិន្ត្រៃយ៍)';
+          vipBadgeEl.className = 'px-2 py-0.5 rounded-md font-bold text-xs bg-rose-100 text-rose-800';
+        } else if (currentUserVipExpiresAt > Date.now()) {
+          const expDate = new Date(currentUserVipExpiresAt).toLocaleDateString('km-KH');
+          vipBadgeEl.textContent = `👑 VIP (ដល់ ${expDate})`;
+          vipBadgeEl.className = 'px-2 py-0.5 rounded-md font-bold text-xs bg-amber-100 text-amber-900';
+        } else {
+          vipBadgeEl.textContent = 'សមាជិកធម្មតា (Free)';
+          vipBadgeEl.className = 'px-2 py-0.5 rounded-md font-bold text-xs bg-stone-200 text-slate-700';
+        }
+      }
+
+      if (pwdBoxEl) {
+        pwdBoxEl.classList.toggle('hidden', isGoogle);
+      }
+
+      document.getElementById('account-security-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeAccountSecurityModal = function() {
+      document.getElementById('account-security-modal').classList.add('hidden');
+    };
+
+    window.handleUpdateReaderDisplayName = async function(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.isAnonymous) return;
+      const newName = document.getElementById('sec-modal-name-input').value.trim();
+      if (!newName) return;
+
+      try {
+        await updateProfile(currentUser, { displayName: newName });
+        updateReaderProfileUI();
+        syncCommentFormsAuthState();
+        showToast('បានផ្លាស់ប្តូរឈ្មោះបង្ហាញជោគជ័យ!');
+      } catch (err) {
+        console.error(err);
+        showToast('មិនអាចប្តូរឈ្មោះបានទេ (' + (err.code || 'error') + ')');
+      }
+    };
+
+    window.sendReaderPasswordResetFromModal = async function() {
+      if (!currentUser || !currentUser.email) return;
+      try {
+        await sendPasswordResetEmail(auth, currentUser.email);
+        showToast('បានផ្ញើតំណប្តូរលេខសម្ងាត់ទៅ ' + currentUser.email);
+      } catch (err) {
+        showToast('ផ្ញើអ៊ីមែលមិនបានទេ (' + (err.code || 'error') + ')');
       }
     };
 
@@ -3924,39 +4132,72 @@
       const normalizedMode = lockMode === true ? 'login' : (lockMode || 'free');
 
       const block = document.createElement('div');
-      block.className = 'chapter-input-block p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-3 relative';
+      block.className = 'chapter-input-block p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5';
       block.innerHTML = `
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="chapter-number-badge text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">
-              ជំពូកទី ${toKhmerNum(index)}
-            </span>
-            <select class="chapter-lock-mode-field text-xs font-semibold bg-white border border-amber-300 text-slate-800 px-2.5 py-1 rounded-lg cursor-pointer outline-none focus:border-emerald-600">
+          <span class="chapter-number-badge text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">
+            ជំពូកទី ${toKhmerNum(index)}
+          </span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <!-- ជម្រើសសិទ្ធិអានជំពូក៖ Free / Login / VIP -->
+            <select aria-label="សិទ្ធិអានជំពូក" class="chapter-lock-mode-select px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer outline-none transition ${
+              normalizedMode === 'vip'
+                ? 'bg-amber-100 border-amber-400 text-amber-900'
+                : normalizedMode === 'login'
+                ? 'bg-sky-50 border-sky-300 text-sky-800'
+                : 'bg-white border-stone-200 text-slate-600'
+            }">
               <option value="free" ${normalizedMode === 'free' ? 'selected' : ''}>🔓 បើកចំហ (Free)</option>
               <option value="login" ${normalizedMode === 'login' ? 'selected' : ''}>🔑 ចាក់សោ Login</option>
-              <option value="vip" ${normalizedMode === 'vip' ? 'selected' : ''}>👑 សមាជិក VIP</option>
+              <option value="vip" ${normalizedMode === 'vip' ? 'selected' : ''}>👑 ចាក់សោ VIP</option>
             </select>
-          </div>
-          <div class="flex items-center gap-1">
-            <button type="button" onclick="moveChapterBlock(this, -1)" title="ឡើងលើ" class="chapter-move-up px-2 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 text-xs font-bold transition">
-              ↑
+
+            <button type="button" onclick="moveChapterBlock(this, -1)" title="រំកិលឡើងលើ" class="move-up-btn p-1.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-stone-200 transition">
+              <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
             </button>
-            <button type="button" onclick="moveChapterBlock(this, 1)" title="ចុះក្រោម" class="chapter-move-down px-2 py-1 rounded-lg bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 text-xs font-bold transition">
-              ↓
+            <button type="button" onclick="moveChapterBlock(this, 1)" title="រំកិលចុះក្រោម" class="move-down-btn p-1.5 rounded-lg bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border border-stone-200 transition">
+              <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
             </button>
-            <button type="button" onclick="removeChapterInputBlock(this)" class="ml-1 text-xs text-rose-500 hover:text-rose-700 font-medium flex items-center gap-1 px-1.5 py-1">
+            <button type="button" onclick="removeChapterInputBlock(this)" class="text-xs text-rose-500 hover:text-rose-700 font-medium flex items-center gap-1 ml-1">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              <span>លុបជំពូកនេះ</span>
+              <span>លុប</span>
             </button>
           </div>
         </div>
         <div>
-          <input type="text" class="chapter-title-field w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white focus:border-emerald-600 text-sm font-medium outline-none" required placeholder="ចំណងជើងជំពូក (ឧទាហរណ៍៖ ជំពូកទី 1៖ ការចាប់ផ្តើម)" value="${escapeHTML(chTitle)}" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ចំណងជើងជំពូក <span class="text-rose-500">*</span></label>
+          <input 
+            type="text" 
+            required 
+            class="chapter-title-field w-full px-3 py-2 rounded-lg border border-stone-200 bg-white focus:border-emerald-600 text-sm font-medium outline-none" 
+            placeholder="ឧទាហរណ៍៖ ជំពូកទី ១៖ ក្មេងប្រុសភូមិភ្នំ" 
+            value="${escapeHTML(chTitle)}" 
+          />
         </div>
         <div>
-          <input type="url" class="chapter-url-field w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white focus:border-emerald-600 text-sm outline-none" required placeholder="ដាក់ GitHub Raw URL (ឧទាហរណ៍៖ https://raw.githubusercontent.com/.../ch1.txt)" value="${escapeHTML(chUrl)}" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">តំណភ្ជាប់ GitHub Raw URL (.txt) <span class="text-rose-500">*</span></label>
+          <input 
+            type="url" 
+            required 
+            class="chapter-url-field w-full px-3 py-2 rounded-lg border border-stone-200 bg-white focus:border-emerald-600 text-sm outline-none" 
+            placeholder="https://raw.githubusercontent.com/username/repo/main/ch1.txt" 
+            value="${escapeHTML(chUrl)}" 
+          />
         </div>
       `;
+
+      const modeSelect = block.querySelector('.chapter-lock-mode-select');
+      modeSelect.addEventListener('change', () => {
+        modeSelect.classList.remove('bg-amber-100', 'border-amber-400', 'text-amber-900', 'bg-sky-50', 'border-sky-300', 'text-sky-800', 'bg-white', 'border-stone-200', 'text-slate-600');
+        if (modeSelect.value === 'vip') {
+          modeSelect.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900');
+        } else if (modeSelect.value === 'login') {
+          modeSelect.classList.add('bg-sky-50', 'border-sky-300', 'text-sky-800');
+        } else {
+          modeSelect.classList.add('bg-white', 'border-stone-200', 'text-slate-600');
+        }
+      });
+
       container.appendChild(block);
       renumberChapterBlocks();
       if (window.lucide) {
@@ -3966,16 +4207,18 @@
 
     window.setAllChaptersLockMode = function(mode) {
       if (!mode) return;
-      const selects = document.querySelectorAll('#chapters-builder-container .chapter-lock-mode-field');
-      selects.forEach(sel => {
+      document.querySelectorAll('#chapters-builder-container .chapter-lock-mode-select').forEach(sel => {
         sel.value = mode;
+        sel.dispatchEvent(new Event('change'));
       });
+      const label = mode === 'vip' ? 'ចាក់សោ VIP ទាំងអស់' : mode === 'login' ? 'ចាក់សោ Login ទាំងអស់' : 'បើកចំហទាំងអស់';
+      showToast(`បានកំណត់៖ ${label}`);
     };
 
     window.removeChapterInputBlock = function(btn) {
       const container = document.getElementById('chapters-builder-container');
       if (container.children.length <= 1) {
-        showToast('សៀវភៅត្រូវមានយ៉ាងហោចណាស់ 1 ជំពូក!');
+        showToast('សៀវភៅត្រូវមានយ៉ាងតិច ១ ជំពូក!');
         return;
       }
       btn.closest('.chapter-input-block').remove();
@@ -3986,8 +4229,8 @@
       const blocks = document.querySelectorAll('#chapters-builder-container .chapter-input-block');
       blocks.forEach((blk, i) => {
         blk.querySelector('.chapter-number-badge').textContent = `ជំពូកទី ${toKhmerNum(i + 1)}`;
-        const upBtn = blk.querySelector('.chapter-move-up');
-        const downBtn = blk.querySelector('.chapter-move-down');
+        const upBtn = blk.querySelector('.move-up-btn');
+        const downBtn = blk.querySelector('.move-down-btn');
         if (upBtn) {
           upBtn.disabled = i === 0;
           upBtn.classList.toggle('opacity-35', i === 0);
@@ -4001,130 +4244,147 @@
       });
     }
 
-    const COVER_GRADIENTS = [
-      'from-emerald-800 via-teal-900 to-slate-900',
-      'from-amber-800 via-orange-900 to-stone-900',
-      'from-sky-800 via-blue-900 to-indigo-950',
-      'from-purple-900 via-violet-950 to-slate-900',
-      'from-rose-800 via-red-900 to-stone-900'
-    ];
-
     window.handleSaveBook = async function(e) {
       e.preventDefault();
       if (!isAdmin) return;
 
-      const editId = document.getElementById('edit-book-id').value;
-      const title = document.getElementById('book-title-input').value.trim();
-      const author = document.getElementById('book-author-input').value.trim();
-      const category = document.getElementById('book-category-input').value;
-      const coverUrl = document.getElementById('book-cover-url-input').value.trim();
-      const description = document.getElementById('book-desc-input').value.trim();
+      const saveBtn = document.getElementById('save-book-btn');
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>កំពុងរក្សាទុក...</span>`;
+      if (window.lucide) lucide.createIcons();
 
-      const pdfBlocks = document.querySelectorAll('#pdfs-builder-container .pdf-input-block');
-      const pdfFiles = [];
-      pdfBlocks.forEach((blk, idx) => {
-        const pTitle = blk.querySelector('.pdf-title-field').value.trim();
-        const pUrl = blk.querySelector('.pdf-url-field').value.trim();
-        if (pUrl) {
-          pdfFiles.push({
-            title: pTitle || `PDF ទី ${toKhmerNum(idx + 1)}`,
-            url: pUrl
-          });
-        }
-      });
-      const pdfUrl = pdfFiles.length > 0 ? pdfFiles[0].url : '';
+      try {
+        const editId = document.getElementById('edit-book-id').value.trim();
+        const title = document.getElementById('book-title-input').value.trim();
+        const author = document.getElementById('book-author-input').value.trim();
+        const category = document.getElementById('book-category-input').value;
+        const coverUrl = document.getElementById('book-cover-url-input').value.trim();
+        const description = document.getElementById('book-desc-input').value.trim();
 
-      const audioBlocks = document.querySelectorAll('#audios-builder-container .audio-input-block');
-      const audioFiles = [];
-      audioBlocks.forEach((blk, idx) => {
-        const aTitle = blk.querySelector('.audio-title-field').value.trim();
-        const aUrl = blk.querySelector('.audio-url-field').value.trim();
-        if (aUrl) {
-          audioFiles.push({
-            title: aTitle || `Audio ទី ${toKhmerNum(idx + 1)}`,
-            url: aUrl
-          });
-        }
-      });
-      const audioUrl = audioFiles.length > 0 ? audioFiles[0].url : '';
+        const pdfBlocks = document.querySelectorAll('#pdfs-builder-container .pdf-input-block');
+        const pdfFiles = [];
+        pdfBlocks.forEach((blk, idx) => {
+          const pTitle = blk.querySelector('.pdf-title-field').value.trim();
+          const pUrl = blk.querySelector('.pdf-url-field').value.trim();
+          if (pUrl) {
+            pdfFiles.push({
+              title: pTitle || `ឯកសារ PDF ទី ${toKhmerNum(idx + 1)}`,
+              url: pUrl
+            });
+          }
+        });
+        const pdfUrl = pdfFiles.length > 0 ? pdfFiles[0].url : '';
 
-      const chapterBlocks = document.querySelectorAll('#chapters-builder-container .chapter-input-block');
-      const chapters = [];
-      
-      chapterBlocks.forEach(blk => {
-        const cTitle = blk.querySelector('.chapter-title-field').value.trim();
-        const cUrl = blk.querySelector('.chapter-url-field').value.trim();
-        const lockSelect = blk.querySelector('.chapter-lock-mode-field');
-        const lockType = lockSelect ? lockSelect.value : 'free';
-        if (cTitle && cUrl) {
+        const audioBlocks = document.querySelectorAll('#audios-builder-container .audio-input-block');
+        const audioFiles = [];
+        audioBlocks.forEach((blk, idx) => {
+          const aTitle = blk.querySelector('.audio-title-field').value.trim();
+          const aUrl = blk.querySelector('.audio-url-field').value.trim();
+          if (aUrl) {
+            audioFiles.push({
+              title: aTitle || `Audio ទី ${toKhmerNum(idx + 1)}`,
+              url: aUrl
+            });
+          }
+        });
+        const audioUrl = audioFiles.length > 0 ? audioFiles[0].url : '';
+
+        const blocks = document.querySelectorAll('#chapters-builder-container .chapter-input-block');
+        const chapters = [];
+        blocks.forEach((blk, idx) => {
+          const chTitle = blk.querySelector('.chapter-title-field').value.trim() || `ជំពូកទី ${toKhmerNum(idx + 1)}`;
+          const chUrl = blk.querySelector('.chapter-url-field').value.trim();
+          const modeSel = blk.querySelector('.chapter-lock-mode-select');
+          const lockType = modeSel ? modeSel.value : 'free';
           chapters.push({
-            title: cTitle,
-            contentUrl: cUrl,
+            id: `ch-${Date.now()}-${idx}`,
+            title: chTitle,
+            contentUrl: chUrl,
             lockType: lockType,
             isLocked: lockType !== 'free'
           });
-        }
-      });
+        });
 
-      if (chapters.length === 0) {
-        showToast('សូមបំពេញចំណងជើង និង GitHub Raw URL យ៉ាងតិច 1!');
-        return;
-      }
+        const gradients = [
+          'from-emerald-800 via-teal-900 to-slate-900',
+          'from-amber-800 via-orange-900 to-stone-900',
+          'from-indigo-800 via-blue-900 to-slate-900',
+          'from-rose-800 via-pink-900 to-slate-900'
+        ];
+        const randomGrad = gradients[Math.floor(Math.random() * gradients.length)];
 
-      if (cloudWriteBlocked()) return;
+        if (cloudWriteBlocked()) return;
 
-      const saveBtn = document.getElementById('save-book-btn');
-      saveBtn.disabled = true;
-
-      try {
         if (editId) {
+          const existing = allBooks.find(b => b.id === editId);
           await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'books', editId), {
-            title, author, category, coverUrl, pdfUrl, pdfFiles, audioUrl, audioFiles, description, chapters, updatedAt: Date.now()
+            title,
+            author,
+            category,
+            coverUrl,
+            pdfUrl,
+            pdfFiles,
+            audioUrl,
+            audioFiles,
+            description,
+            chapters,
+            coverGradient: existing ? existing.coverGradient : randomGrad,
+            updatedAt: Date.now()
           });
-          showToast('បានកែសម្រួលសៀវភៅជោគជ័យ!');
+          showToast('បានធ្វើបច្ចុប្បន្នភាពសៀវភៅជោគជ័យ!');
         } else {
-          const randomGrad = COVER_GRADIENTS[Math.floor(Math.random() * COVER_GRADIENTS.length)];
           await addDoc(getBooksCollection(), {
-            title, author, category, coverUrl, pdfUrl, pdfFiles, audioUrl, audioFiles, description, chapters,
-            views: 0,
+            title,
+            author,
+            category,
+            coverUrl,
+            pdfUrl,
+            pdfFiles,
+            audioUrl,
+            audioFiles,
+            description,
+            chapters,
             likes: 0,
+            views: 0,
             coverGradient: randomGrad,
             createdAt: Date.now()
           });
-          showToast('បានផុសសៀវភៅថ្មីជោគជ័យ!');
+          showToast('បានបង្ហោះសៀវភៅថ្មីទៅកាន់បណ្ណាល័យ!');
         }
 
         closeBookEditorModal();
       } catch (err) {
-        console.error("Error saving book:", err);
-        showToast('រក្សាទុកសៀវភៅមិនបានទេ (' + (err.code || 'error') + ')');
+        console.error("Save error:", err);
+        showToast('មានបញ្ហាក្នុងការរក្សាទុក (' + (err.code || 'error') + ')');
       } finally {
         saveBtn.disabled = false;
+        saveBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i><span>ផ្សព្វផ្សាយសៀវភៅ</span>`;
+        if (window.lucide) lucide.createIcons();
       }
     };
 
     window.confirmDeleteBook = function(bookId) {
       if (!isAdmin) return;
-      const bookObj = allBooks.find(b => b.id === bookId);
-      const bookTitle = bookObj ? bookObj.title : '';
-      const modal = document.getElementById('confirm-modal');
-      document.getElementById('confirm-modal-title').textContent = 'លុបសៀវភៅចេញពីបណ្ណាល័យ?';
-      document.getElementById('confirm-modal-msg').textContent = `តើអ្នកពិតជាចង់លុបសៀវភៅ "${bookTitle}" មែនទេ?`;
+      const book = allBooks.find(b => b.id === bookId);
+      if (!book) return;
 
+      document.getElementById('confirm-modal-title').textContent = 'លុបសៀវភៅនេះ?';
+      document.getElementById('confirm-modal-msg').textContent = `តើអ្នកពិតជាចង់លុបសៀវភៅ "${book.title}" ចេញពីបណ្ណាល័យមែនទេ?`;
+      
       const yesBtn = document.getElementById('confirm-modal-yes-btn');
       yesBtn.onclick = async () => {
         closeConfirmModal();
-        if (cloudWriteBlocked()) return;
         try {
+          if (cloudWriteBlocked()) return;
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'books', bookId));
-          showToast('បានលុបសៀវភៅរួចរាល់');
+          showToast('បានលុបសៀវភៅចេញពីបណ្ណាល័យ');
         } catch (err) {
           console.error(err);
-          showToast('មិនអាចលុបសៀវភៅបានទេ (' + (err.code || 'error') + ')');
+          showToast('លុបសៀវភៅមិនបានទេ (' + (err.code || 'error') + ')');
         }
       };
 
-      modal.classList.remove('hidden');
+      document.getElementById('confirm-modal').classList.remove('hidden');
     };
 
     window.closeConfirmModal = function() {
@@ -4133,112 +4393,113 @@
 
     function renderContinueReading() {
       const section = document.getElementById('continue-reading-section');
-      if (!lastRead || !lastRead.bookId) {
+      if (!lastRead) {
         section.classList.add('hidden');
         return;
       }
+
       const book = allBooks.find(b => b.id === lastRead.bookId);
       if (!book) {
         section.classList.add('hidden');
         return;
       }
 
-      const chapterIdx = Math.min(lastRead.chapterIndex || 0, (book.chapters || []).length - 1);
-      const chapter = book.chapters[chapterIdx];
-
+      const chapter = book.chapters[lastRead.chapterIndex] || book.chapters[0];
       document.getElementById('continue-book-title').textContent = book.title;
       document.getElementById('continue-chapter-info').textContent = `${chapter ? chapter.title : 'ជំពូកទី 1'} • ${book.author}`;
-      document.getElementById('continue-read-btn').onclick = () => openBook(book.id, chapterIdx);
+      
+      const coverMini = document.getElementById('continue-cover-mini');
+      if (book.coverUrl) {
+        coverMini.innerHTML = `<img src="${escapeHTML(book.coverUrl)}" class="w-full h-full object-cover" />`;
+      } else {
+        coverMini.textContent = '📖';
+      }
+
+      document.getElementById('continue-read-btn').onclick = () => {
+        openBook(book.id, lastRead.chapterIndex || 0);
+      };
 
       section.classList.remove('hidden');
     }
 
     window.dismissContinueReading = function() {
-      localStorage.removeItem('khmer_lib_last_read');
       lastRead = null;
+      localStorage.removeItem('khmer_lib_last_read');
       document.getElementById('continue-reading-section').classList.add('hidden');
     };
 
+    function saveReadingProgress(bookId, chapterIndex) {
+      lastRead = { bookId, chapterIndex, timestamp: Date.now() };
+      localStorage.setItem('khmer_lib_last_read', JSON.stringify(lastRead));
+      renderContinueReading();
+    }
+
+    function renderReaderChapterSelect() {
+      const select = document.getElementById('chapter-select');
+      if (!select || !activeReaderBook) return;
+      select.innerHTML = (activeReaderBook.chapters || []).map((ch, idx) => {
+        const mode = getChapterLockMode(ch);
+        const canRead = canReadChapter(ch);
+        let lockIcon = '';
+        if (mode === 'vip') {
+          lockIcon = canRead ? '[VIP] ' : '🔒 [VIP] ';
+        } else if (mode === 'login') {
+          lockIcon = canRead ? '🔓 ' : '🔒 ';
+        }
+        return `<option value="${idx}" ${idx === activeChapterIndex ? 'selected' : ''}>${lockIcon}${escapeHTML(ch.title)}</option>`;
+      }).join('');
+    }
+
     window.openBook = async function(bookId, chapterIndex = 0) {
       const book = allBooks.find(b => b.id === bookId);
-      if (!book || !book.chapters || book.chapters.length === 0) return;
+      if (!book) return;
 
       incrementBookViews(bookId);
       activeReaderBook = book;
-      activeChapterIndex = Math.max(0, Math.min(chapterIndex, book.chapters.length - 1));
+      activeChapterIndex = Math.max(0, Math.min(chapterIndex, (book.chapters || []).length - 1));
 
       document.getElementById('reader-book-title').textContent = book.title;
       document.getElementById('reader-book-author').textContent = book.author;
-      updateReaderProfileUI();
-      updateReaderCommentBadge();
-      renderReaderInlineComments();
 
       const readerPdfList = document.getElementById('reader-pdf-list');
-      if (readerPdfList) {
-        const pdfList = getBookPdfList(book);
-        if (pdfList.length > 0) {
-          readerPdfList.innerHTML = pdfList.map((pdf, idx) => `
-            <a 
-              href="${escapeHTML(pdf.url)}" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
-            >
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-              <span>${escapeHTML(pdfList.length === 1 ? 'បើក PDF' : (pdf.title || `PDF ទី ${toKhmerNum(idx + 1)}`))}</span>
-            </a>
-          `).join('');
-          readerPdfList.classList.remove('hidden');
-        } else {
-          readerPdfList.innerHTML = '';
-          readerPdfList.classList.add('hidden');
-        }
+      const pdfList = getBookPdfList(book);
+      if (pdfList.length > 0) {
+        readerPdfList.innerHTML = pdfList.map((pdf, idx) => `
+          <a 
+            href="${escapeHTML(pdf.url)}" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full bg-rose-500/15 text-rose-700 hover:bg-rose-500/25 transition"
+          >
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>${escapeHTML(pdfList.length === 1 ? 'បើក PDF' : (pdf.title || `PDF ${toKhmerNum(idx + 1)}`))}</span>
+          </a>
+        `).join('');
+        readerPdfList.classList.remove('hidden');
+      } else {
+        readerPdfList.innerHTML = '';
+        readerPdfList.classList.add('hidden');
       }
 
       renderReaderChapterSelect();
 
-      await renderCurrentChapterContent();
-
+      document.getElementById('library-view').classList.add('hidden');
       document.getElementById('reader-view').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+      updateReaderProfileUI();
+      updateReaderCommentBadge();
+      renderReaderInlineComments();
+      await renderCurrentChapterContent();
       if (window.lucide) {
         lucide.createIcons();
       }
     };
 
-    function renderReaderChapterSelect() {
-      if (!activeReaderBook) return;
-      const selectEl = document.getElementById('chapter-select');
-      if (!selectEl) return;
-
-      selectEl.innerHTML = activeReaderBook.chapters.map((ch, idx) => {
-        const mode = getChapterLockMode(ch);
-        const canRead = canReadChapter(ch);
-        let lockIcon = '';
-                if (mode === 'vip') {
-          lockIcon = canRead ? '[VIP] ' : '🔒 [VIP] ';
-        } else if (mode === 'login') {
-          lockIcon = canRead ? '🔓 ' : '🔒 ';
-
-        }
-        return `<option value="${idx}">${lockIcon}${escapeHTML(ch.title)}</option>`;
-      }).join('');
-      selectEl.value = activeChapterIndex;
-    }
-
     window.closeReader = function() {
-      document.getElementById('reader-view').classList.add('hidden');
       closeReaderProfileDropdown();
-      document.body.style.overflow = '';
+      document.getElementById('reader-view').classList.add('hidden');
+      document.getElementById('library-view').classList.remove('hidden');
+      activeReaderBook = null;
       renderContinueReading();
-    };
-
-    window.openCommentsFromReader = function() {
-      const bookId = activeReaderBook ? activeReaderBook.id : null;
-      closeReader();
-      if (bookId) {
-        openBookDetailModal(bookId, true);
-      }
     };
 
     window.selectChapter = async function(indexStr) {
@@ -4248,167 +4509,138 @@
 
     window.navigateChapter = async function(delta) {
       if (!activeReaderBook) return;
-      const nextIdx = activeChapterIndex + delta;
-      if (nextIdx >= 0 && nextIdx < activeReaderBook.chapters.length) {
-        activeChapterIndex = nextIdx;
+      const newIdx = activeChapterIndex + delta;
+      if (newIdx >= 0 && newIdx < activeReaderBook.chapters.length) {
+        activeChapterIndex = newIdx;
+        document.getElementById('chapter-select').value = activeChapterIndex;
         await renderCurrentChapterContent();
       }
     };
 
-    let chapterRenderToken = 0;
     async function renderCurrentChapterContent() {
       if (!activeReaderBook) return;
-      const myToken = ++chapterRenderToken;
-      const totalChapters = activeReaderBook.chapters.length;
-      const chapter = activeReaderBook.chapters[activeChapterIndex];
-      const chLockMode = getChapterLockMode(chapter);
-      const isGateLocked = !canReadChapter(chapter);
+      const chapters = activeReaderBook.chapters || [];
+      const currentChapter = chapters[activeChapterIndex];
 
-      document.getElementById('chapter-select').value = activeChapterIndex;
-      document.getElementById('reader-chapter-badge').textContent = `ជំពូកទី ${toKhmerNum(activeChapterIndex + 1)} នៃ ${toKhmerNum(totalChapters)}`;
-      document.getElementById('reader-chapter-title').textContent = chapter.title;
+      document.getElementById('reader-chapter-badge').textContent = `ជំពូកទី ${toKhmerNum(activeChapterIndex + 1)} នៃ ${toKhmerNum(chapters.length)}`;
+      document.getElementById('reader-chapter-title').textContent = currentChapter ? currentChapter.title : '';
+      document.getElementById('bottom-chapter-indicator').textContent = `${toKhmerNum(activeChapterIndex + 1)} / ${toKhmerNum(chapters.length)}`;
 
-      document.getElementById('bottom-chapter-indicator').textContent = `${toKhmerNum(activeChapterIndex + 1)} / ${toKhmerNum(totalChapters)}`;
+      const prevBtn = document.getElementById('prev-chapter-btn');
+      const nextBtn = document.getElementById('next-chapter-btn');
+      prevBtn.disabled = activeChapterIndex === 0;
+      nextBtn.disabled = activeChapterIndex === chapters.length - 1;
 
-      const lockedPill = document.getElementById('reader-locked-pill');
+      const contentContainer = document.getElementById('reader-content-body');
       const lockGate = document.getElementById('chapter-lock-gate');
-      if (lockedPill) lockedPill.classList.toggle('hidden', !isGateLocked);
-      if (lockGate) lockGate.classList.add('hidden');
+      const lockedPill = document.getElementById('reader-locked-pill');
 
-      const contentBody = document.getElementById('reader-content-body');
-      contentBody.innerHTML = `<p class="text-center py-10 text-slate-400">កំពុងទាញយកអត្ថបទរឿងពី GitHub...</p>`;
+      const lockMode = getChapterLockMode(currentChapter);
+      const isGateActive = currentChapter && lockMode !== 'free' && !canReadChapter(currentChapter);
 
-      let fullText = '';
-
-      if (chapter.contentUrl) {
-        try {
-          const response = await fetch(chapter.contentUrl);
-          if (response.ok) {
-            fullText = await response.text();
-          } else {
-            fullText = 'មិនអាចទាញយកអត្ថបទពី GitHub បានទេ (សូមពិនិត្យតំណភ្ជាប់ Raw URL ឡើងវិញ)។';
-          }
-        } catch (err) {
-          console.error(err);
-          fullText = 'មានបញ្ហាអ៊ីនធឺណិត មិនអាចទាញយកអត្ថបទរឿងបានទេ។';
+      if (lockedPill) {
+        if (currentChapter && lockMode === 'vip') {
+          lockedPill.classList.remove('hidden');
+          lockedPill.innerHTML = canReadChapter(currentChapter)
+            ? `<i data-lucide="crown" class="w-3 h-3"></i><span>VIP</span>`
+            : `<i data-lucide="crown" class="w-3 h-3"></i><span>VIP</span>`;
+        } else if (currentChapter && lockMode === 'login') {
+          lockedPill.classList.remove('hidden');
+          lockedPill.innerHTML = canReadChapter(currentChapter)
+            ? `<i data-lucide="unlock" class="w-3 h-3"></i>`
+            : `<i data-lucide="lock" class="w-3 h-3"></i>`;
+        } else {
+          lockedPill.classList.add('hidden');
         }
-      } else {
-        fullText = chapter.content || '';
       }
 
-      if (myToken !== chapterRenderToken) return;
-
-      const allParagraphs = fullText
-        .split('\n')
-        .map(p => p.trim())
-        .filter(p => p.length > 0);
-
-      if (isGateLocked) {
-        const previewParagraphs = allParagraphs.slice(0, 3);
-        contentBody.innerHTML = `
-          <div class="relative">
-            <div class="space-y-4">
-              ${previewParagraphs.map(p => `<p class="indent-6 sm:indent-8">${escapeHTML(p)}</p>`).join('')}
-            </div>
-            <div class="teaser-fade-overlay h-24 -mt-20 relative z-10 pointer-events-none"></div>
-          </div>
-        `;
-        if (lockGate) {
-          const iconBox = document.getElementById('lock-gate-icon-box');
+      if (lockGate) {
+        lockGate.classList.toggle('hidden', !isGateActive);
+        if (isGateActive) {
+          const isVipLock = lockMode === 'vip';
           const headingEl = document.getElementById('lock-gate-heading');
           const subtextEl = document.getElementById('lock-gate-subtext');
-          const benefitsEl = document.getElementById('lock-gate-benefits');
           const loginActionsEl = document.getElementById('lock-gate-login-actions');
           const vipActionsEl = document.getElementById('lock-gate-vip-actions');
 
-          if (chLockMode === 'vip') {
-            if (iconBox) {
-              iconBox.className = 'w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center mx-auto mb-4 shadow-inner';
-              iconBox.innerHTML = `<i data-lucide="crown" class="w-7 h-7"></i>`;
-            }
+          if (isVipLock) {
             if (headingEl) headingEl.textContent = 'ជំពូកនេះសម្រាប់សមាជិក VIP 👑';
-            if (subtextEl) {
-              subtextEl.className = 'text-xs sm:text-sm text-amber-300 font-medium mt-1';
-              subtextEl.textContent = 'អត្ថប្រយោជន៍ពិសេសសម្រាប់សមាជិក VIP៖';
-            }
-            if (benefitsEl) {
-              benefitsEl.innerHTML = `
-                <li class="flex items-center gap-2.5">
-                  <i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                  <span>បើកអានគ្រប់ជំពូក VIP ទាំងអស់ដោយគ្មានដែនកំណត់</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                  <span>គាំទ្រអ្នកបកប្រែ និងអ្នកនិពន្ធបណ្ណាល័យឌីជីថលខ្មែរ</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                  <span>កញ្ចប់តម្លៃសមរម្យ៖ $1.5 (1ខែ) • $3 (3ខែ) • $15 (18ខែ) • $25 (36ខែ)</span>
-                </li>
-              `;
-            }
+            if (subtextEl) subtextEl.textContent = 'ដំឡើងគណនី VIP ដើម្បីបើកអានជំពូក VIP ទាំងអស់ដោយគ្មានដែនកំណត់៖';
             if (loginActionsEl) loginActionsEl.classList.add('hidden');
             if (vipActionsEl) vipActionsEl.classList.remove('hidden');
           } else {
-            if (iconBox) {
-              iconBox.className = 'w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center mx-auto mb-4 shadow-inner';
-              iconBox.innerHTML = `<i data-lucide="lock" class="w-7 h-7"></i>`;
-            }
             if (headingEl) headingEl.textContent = 'ចូលគណនីដើម្បីបន្តអានជំពូកនេះ';
-            if (subtextEl) {
-              subtextEl.className = 'text-xs sm:text-sm text-sky-300 font-medium mt-1';
-              subtextEl.textContent = 'អត្ថប្រយោជន៍បន្ថែមដែលអ្នកនឹងទទួលបាន៖';
-            }
-            if (benefitsEl) {
-              benefitsEl.innerHTML = `
-                <li class="flex items-center gap-2.5">
-                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                  <span>បើកអានជំពូកពិសេសៗទាំងអស់ដោយឥតគិតថ្លៃ</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                  <span>រក្សាទុកសៀវភៅដែលចូលចិត្ត និងតាមដានប្រវត្តិអានរបស់អ្នក</span>
-                </li>
-                <li class="flex items-center gap-2.5">
-                  <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                  <span>ចែករំលែកមតិយោបល់ជាមួយអ្នកអានផ្សេងទៀត</span>
-                </li>
-              `;
-            }
-            if (vipActionsEl) vipActionsEl.classList.add('hidden');
+            if (subtextEl) subtextEl.textContent = 'អត្ថប្រយោជន៍បន្ថែមដែលអ្នកនឹងទទួលបាន៖';
             if (loginActionsEl) loginActionsEl.classList.remove('hidden');
+            if (vipActionsEl) vipActionsEl.classList.add('hidden');
           }
-
-          lockGate.classList.remove('hidden');
-          if (window.lucide) lucide.createIcons();
         }
-      } else {
-        contentBody.innerHTML = allParagraphs
-          .map(p => `<p class="indent-6 sm:indent-8">${escapeHTML(p)}</p>`)
-          .join('');
       }
 
-      document.getElementById('prev-chapter-btn').disabled = activeChapterIndex <= 0;
-      document.getElementById('next-chapter-btn').disabled = activeChapterIndex >= totalChapters - 1;
+      contentContainer.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-12 opacity-60 space-y-3">
+          <i data-lucide="loader-2" class="w-8 h-8 animate-spin text-emerald-600"></i>
+          <p class="text-sm font-sans">កំពុងទាញយកអត្ថបទ...</p>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+
+      let rawText = '';
+
+      if (currentChapter && currentChapter.contentUrl) {
+        try {
+          const response = await fetch(currentChapter.contentUrl);
+          if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+          rawText = await response.text();
+        } catch (err) {
+          console.error("Failed to fetch chapter from GitHub:", err);
+          contentContainer.innerHTML = `
+            <div class="p-5 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 text-sm font-sans space-y-2">
+              <p class="font-bold flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4"></i> មិនអាចទាញយកអត្ថបទពី GitHub បានទេ</p>
+              <p>សូមពិនិត្យតំណភ្ជាប់ GitHub Raw URL ឬការភ្ជាប់អ៊ីនធឺណិតរបស់អ្នកឡើងវិញ។</p>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+      } else if (currentChapter && currentChapter.content) {
+        rawText = currentChapter.content;
+      }
+
+      const paragraphs = rawText.split(/\n+/).filter(p => p.trim().length > 0);
+
+      if (isGateActive) {
+        const previewParagraphs = paragraphs.slice(0, 3);
+        const previewHtml = previewParagraphs.length > 0
+          ? previewParagraphs.map(p => `<p class="indent-8">${escapeHTML(p)}</p>`).join('')
+          : `<p class="indent-8 opacity-75">ជំពូកនេះត្រូវបានចាក់សោ។ សូមចូលគណនី ឬដំឡើង VIP ដើម្បីអានខ្លឹមសារពេញលេញ...</p>`;
+
+        contentContainer.innerHTML = `
+          <div class="relative max-h-60 overflow-hidden select-none">
+            <div class="space-y-4">
+              ${previewHtml}
+            </div>
+            <div class="teaser-fade-overlay absolute inset-x-0 bottom-0 h-32 pointer-events-none"></div>
+          </div>
+        `;
+      } else {
+        contentContainer.innerHTML = paragraphs.map(p => `<p class="indent-8">${escapeHTML(p)}</p>`).join('');
+      }
 
       const scrollContainer = document.getElementById('reader-scroll-container');
       scrollContainer.scrollTop = 0;
-      document.getElementById('reading-progress-bar').style.width = '0%';
-
-      lastRead = {
-        bookId: activeReaderBook.id,
-        chapterIndex: activeChapterIndex,
-        updatedAt: Date.now()
-      };
-      localStorage.setItem('khmer_lib_last_read', JSON.stringify(lastRead));
+      updateReadingProgress();
+      saveReadingProgress(activeReaderBook.id, activeChapterIndex);
+      if (window.lucide) lucide.createIcons();
     }
 
     window.updateReadingProgress = function() {
       const container = document.getElementById('reader-scroll-container');
+      const progressBar = document.getElementById('reading-progress-bar');
       const scrollTop = container.scrollTop;
       const scrollHeight = container.scrollHeight - container.clientHeight;
-      const percentage = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 100;
-      document.getElementById('reading-progress-bar').style.width = `${percentage}%`;
+      const percent = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 100;
+      progressBar.style.width = `${percent}%`;
     };
 
     window.setReaderTheme = function(theme) {
@@ -4418,8 +4650,7 @@
     };
 
     window.changeFontSize = function(delta) {
-      const newSize = Math.min(30, Math.max(15, readerSettings.fontSize + delta));
-      readerSettings.fontSize = newSize;
+      readerSettings.fontSize = Math.min(30, Math.max(14, readerSettings.fontSize + delta));
       saveReaderSettings();
       applyReaderSettings();
     };
@@ -4436,122 +4667,159 @@
 
     function applyReaderSettings() {
       const readerView = document.getElementById('reader-view');
-      const readerHeader = document.getElementById('reader-header');
+      const header = document.getElementById('reader-header');
       const contentBody = document.getElementById('reader-content-body');
+      const fontSizeDisplay = document.getElementById('font-size-display');
 
       readerView.classList.remove('bg-white', 'text-slate-800', 'bg-[#f6efe2]', 'text-[#433422]', 'bg-slate-950', 'text-slate-200', 'theme-sepia', 'theme-dark');
-      readerHeader.classList.remove('border-stone-200/80', 'border-[#e5dac6]', 'border-slate-800');
+      header.classList.remove('border-stone-200/80', 'border-[#e2d6c1]', 'border-slate-800');
 
       if (readerSettings.theme === 'sepia') {
         readerView.classList.add('bg-[#f6efe2]', 'text-[#433422]', 'theme-sepia');
-        readerHeader.classList.add('border-[#e5dac6]');
+        header.classList.add('border-[#e2d6c1]');
       } else if (readerSettings.theme === 'dark') {
         readerView.classList.add('bg-slate-950', 'text-slate-200', 'theme-dark');
-        readerHeader.classList.add('border-slate-800');
+        header.classList.add('border-slate-800');
       } else {
         readerView.classList.add('bg-white', 'text-slate-800');
-        readerHeader.classList.add('border-stone-200/80');
+        header.classList.add('border-stone-200/80');
       }
 
       contentBody.style.fontSize = `${readerSettings.fontSize}px`;
       contentBody.style.lineHeight = readerSettings.lineHeight;
-      document.getElementById('font-size-display').textContent = `${readerSettings.fontSize}px`;
+      if (fontSizeDisplay) {
+        fontSizeDisplay.textContent = `${readerSettings.fontSize}px`;
+      }
 
       document.querySelectorAll('.theme-btn').forEach(btn => {
-        if (btn.getAttribute('data-theme-btn') === readerSettings.theme) {
-          btn.classList.add('ring-2', 'ring-emerald-600');
+        const btnTheme = btn.getAttribute('data-theme-btn');
+        if (btnTheme === readerSettings.theme) {
+          btn.classList.add('ring-2', 'ring-emerald-600', 'border-emerald-600');
         } else {
-          btn.classList.remove('ring-2', 'ring-emerald-600');
+          btn.classList.remove('ring-2', 'ring-emerald-600', 'border-emerald-600');
         }
       });
 
       document.querySelectorAll('.lh-btn').forEach(btn => {
-        if (btn.getAttribute('data-lh-btn') === readerSettings.lineHeight) {
+        const lhVal = btn.getAttribute('data-lh-btn');
+        if (lhVal === String(readerSettings.lineHeight)) {
           btn.classList.add('bg-emerald-700', 'text-white', 'border-emerald-700');
+          btn.classList.remove('text-slate-700', 'border-stone-200', 'hover:bg-stone-50');
         } else {
           btn.classList.remove('bg-emerald-700', 'text-white', 'border-emerald-700');
+          btn.classList.add('text-slate-700', 'border-stone-200', 'hover:bg-stone-50');
         }
       });
     }
 
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
-        e.preventDefault();
-        if (isAdmin) {
-          openBookEditorModal();
-        } else {
-          openAdminLoginModal();
-        }
-        return;
-      }
-
-      const readerView = document.getElementById('reader-view');
-      if (readerView.classList.contains('hidden')) return;
-
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-
-      if (e.key === 'Escape') {
-        const dropdown = document.getElementById('reader-profile-dropdown');
-        if (dropdown && !dropdown.classList.contains('hidden')) {
-          closeReaderProfileDropdown();
-        } else {
-          closeReader();
-        }
-      } else if (e.key === 'ArrowRight') {
-        navigateChapter(1);
-      } else if (e.key === 'ArrowLeft') {
-        navigateChapter(-1);
-      }
-    });
-
     // ==========================================
-    // VIP SUBSCRIPTION & ADMIN APPROVAL LOGIC
+    // VIP MEMBERSHIP & KHQR PAYMENT SYSTEM
     // ==========================================
+    const VIP_TELEGRAM_USERNAME = 'digitallibrarykhmer';
     let selectedVipMonths = 1;
     let selectedVipPrice = 1.5;
     let selectedVipLabel = '១ ខែ ($1.5)';
 
     async function syncCurrentUserVipStatus() {
       currentUserVipExpiresAt = 0;
-      const statusLabel = document.getElementById('dropdown-vip-status-label');
-      if (!db || !currentUser || currentUser.isAnonymous || !currentUser.email) {
-        if (statusLabel) statusLabel.textContent = 'ដំឡើងគណនី VIP';
+      const vipLabel = document.getElementById('dropdown-vip-status-label');
+      if (!currentUser || currentUser.isAnonymous || !currentUser.email || !db) {
+        if (vipLabel) vipLabel.textContent = 'ដំឡើងគណនី VIP';
         return;
       }
+
+      if (isAdmin) {
+        if (vipLabel) vipLabel.textContent = 'សមាជិក VIP (Admin)';
+        return;
+      }
+
       try {
         const emailKey = currentUser.email.trim().toLowerCase();
-        const vipSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', emailKey));
+        const vipSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_members', emailKey));
         if (vipSnap.exists()) {
           const data = vipSnap.data();
-          currentUserVipExpiresAt = Number(data.expiresAt) || 0;
-        }
-        if (statusLabel) {
-          if (currentUserVipExpiresAt > Date.now()) {
+          if (data.expiresAt && Number(data.expiresAt) > Date.now()) {
+            currentUserVipExpiresAt = Number(data.expiresAt);
             const expDate = new Date(currentUserVipExpiresAt).toLocaleDateString('km-KH');
-            statusLabel.textContent = `សមាជិក VIP (ដល់ ${expDate})`;
-          } else {
-            statusLabel.textContent = 'ដំឡើងគណនី VIP';
+            if (vipLabel) vipLabel.textContent = `សមាជិក VIP (ដល់ ${expDate})`;
+            return;
           }
         }
       } catch (err) {
-        console.warn('VIP status check error:', err);
+        console.warn('Error checking VIP status:', err);
       }
+
+      if (vipLabel) vipLabel.textContent = 'ដំឡើងគណនី VIP';
     }
+
+    window.showVipPlansStep = function() {
+      const plansStep = document.getElementById('vip-step-plans');
+      const checkoutStep = document.getElementById('vip-step-checkout');
+      if (plansStep) plansStep.classList.remove('hidden');
+      if (checkoutStep) checkoutStep.classList.add('hidden');
+    };
+
+    window.showVipCheckoutStep = function() {
+      if (!currentUser || currentUser.isAnonymous) {
+        closeVipUpgradeModal();
+        openReaderAuthModal('login');
+        showToast('សូមចូលគណនីជាមុនសិន មុននឹងបន្តទៅទូទាត់ VIP');
+        return;
+      }
+      const plansStep = document.getElementById('vip-step-plans');
+      const checkoutStep = document.getElementById('vip-step-checkout');
+      if (plansStep) plansStep.classList.add('hidden');
+      if (checkoutStep) checkoutStep.classList.remove('hidden');
+      updateVipTelegramLink();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.openVipUpgradeModal = function() {
+      if (!currentUser || currentUser.isAnonymous) {
+        openReaderAuthModal('login');
+        showToast('សូមចូលគណនីជាមុនសិន ដើម្បីដំឡើង VIP');
+        return;
+      }
+      const emailDisplay = document.getElementById('vip-user-email-display');
+      if (emailDisplay) {
+        emailDisplay.textContent = currentUser.email || 'គណនីរបស់អ្នក';
+      }
+      showVipPlansStep();
+      selectVipPlan(selectedVipMonths, selectedVipPrice, selectedVipLabel);
+      document.getElementById('vip-upgrade-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeVipUpgradeModal = function() {
+      document.getElementById('vip-upgrade-modal').classList.add('hidden');
+    };
 
     window.selectVipPlan = function(months, price, label) {
       selectedVipMonths = months;
       selectedVipPrice = price;
       selectedVipLabel = label;
-      document.getElementById('selected-vip-price-label').textContent = `$${price.toFixed(2)}`;
+      const priceEl = document.getElementById('selected-vip-price-label');
+      if (priceEl) priceEl.textContent = `$${price.toFixed(2)}`;
 
-      document.querySelectorAll('.vip-plan-btn').forEach(btn => {
-        const m = Number(btn.getAttribute('data-vip-months'));
+      document.querySelectorAll('.vip-plan-btn').forEach(card => {
+        const m = Number(card.getAttribute('data-vip-months'));
+        const pill = card.querySelector('.vip-select-pill');
         if (m === months) {
-          btn.classList.add('border-2', 'border-amber-500', 'bg-amber-50');
-          btn.classList.remove('border-stone-200', 'bg-white');
+          card.classList.remove('bg-[#f4efe6]', 'text-slate-900');
+          card.classList.add('bg-[#c83e2b]', 'text-white');
+          if (pill) {
+            pill.classList.remove('bg-[#1a1a1a]', 'text-white');
+            pill.classList.add('bg-[#f4efe6]', 'text-slate-900');
+            pill.textContent = 'បានជ្រើសរើស ✓';
+          }
         } else {
-          btn.classList.remove('border-2', 'border-amber-500', 'bg-amber-50');
-          btn.classList.add('border', 'border-stone-200', 'bg-white');
+          card.classList.remove('bg-[#c83e2b]', 'text-white');
+          card.classList.add('bg-[#f4efe6]', 'text-slate-900');
+          if (pill) {
+            pill.classList.remove('bg-[#f4efe6]', 'text-slate-900');
+            pill.classList.add('bg-[#1a1a1a]', 'text-white');
+            pill.textContent = 'ជ្រើសរើសគម្រោងនេះ';
+          }
         }
       });
       updateVipTelegramLink();
@@ -4559,35 +4827,19 @@
 
     function updateVipTelegramLink() {
       const btn = document.getElementById('vip-telegram-send-btn');
-      const emailDisplay = document.getElementById('vip-user-email-display');
-      const isLoggedIn = !!(currentUser && !currentUser.isAnonymous && currentUser.email);
-      const userEmail = isLoggedIn ? currentUser.email : 'មិនទាន់ Login';
-      if (emailDisplay) emailDisplay.textContent = userEmail;
-
-      const msg = `សួស្តី Admin! ខ្ញុំបានបង់ប្រាក់សម្រាប់គណនី VIP លើ digitallibrarykh.com\n- គណនី Email: ${userEmail}\n- កញ្ចប់: ${selectedVipLabel}\n(សូមផ្ញើរូបភាពវិក្កយបត្រខាងក្រោមនេះ)`;
-      if (btn) {
-        btn.href = `https://t.me/digitallibrarykhmer?text=${encodeURIComponent(msg)}`;
-      }
+      if (!btn) return;
+      const userEmail = (currentUser && currentUser.email) ? currentUser.email : 'មិនទាន់មានអ៊ីមែល';
+      const userName = (currentUser && currentUser.displayName) ? currentUser.displayName : '';
+      const msg = `សួស្តី Admin! ខ្ញុំបានបង់ប្រាក់ដំឡើងគណនី VIP រួចហើយ៖\n• គណនី Email៖ ${userEmail}\n${userName ? `• ឈ្មោះ៖ ${userName}\n` : ''}• កញ្ចប់ VIP៖ ${selectedVipLabel}\n(សូមផ្ញើរូបភាពវិក្កយបត្របង់ប្រាក់ភ្ជាប់មកជាមួយ)`;
+      btn.href = `https://t.me/${VIP_TELEGRAM_USERNAME}?text=${encodeURIComponent(msg)}`;
     }
 
     window.handleVipTelegramClick = function(e) {
-      const isLoggedIn = !!(currentUser && !currentUser.isAnonymous && currentUser.email);
-      if (!isLoggedIn) {
+      if (!currentUser || currentUser.isAnonymous) {
         e.preventDefault();
         closeVipUpgradeModal();
         openReaderAuthModal('login');
-        showToast('សូមចូលគណនី (Login) ជាមុនសិន មុននឹងបង់ប្រាក់ VIP');
       }
-    };
-
-    window.openVipUpgradeModal = function() {
-      updateVipTelegramLink();
-      document.getElementById('vip-upgrade-modal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    };
-
-    window.closeVipUpgradeModal = function() {
-      document.getElementById('vip-upgrade-modal').classList.add('hidden');
     };
 
     window.openVipManagerModal = async function() {
@@ -4601,6 +4853,41 @@
       document.getElementById('vip-manager-modal').classList.add('hidden');
     };
 
+    async function loadVipMembersList() {
+      const listEl = document.getElementById('vip-members-list');
+      if (!listEl || !db) return;
+      try {
+        const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'vip_members'));
+        const members = [];
+        snap.forEach(d => members.push({ id: d.id, ...d.data() }));
+        members.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        if (members.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">មិនទាន់មានសមាជិក VIP នៅឡើយទេ។</p>`;
+          return;
+        }
+
+        listEl.innerHTML = members.map(m => {
+          const isActive = Number(m.expiresAt) > Date.now();
+          const expStr = m.expiresAt ? new Date(Number(m.expiresAt)).toLocaleDateString('km-KH') : '—';
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-stone-200 bg-stone-50 text-xs">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 truncate">${escapeHTML(m.email || m.id)}</p>
+                <p class="text-slate-500 mt-0.5">ផុតកំណត់៖ ${expStr}</p>
+              </div>
+              <span class="px-2 py-1 rounded-lg font-bold shrink-0 ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                ${isActive ? 'VIP សកម្ម' : 'ផុតកំណត់'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.warn('Error loading VIP members:', err);
+        listEl.innerHTML = `<p class="text-xs text-rose-500">មិនអាចផ្ទុកបញ្ជី VIP បានទេ</p>`;
+      }
+    }
+
     window.handleAdminGrantVip = async function(e) {
       e.preventDefault();
       if (!isAdmin || cloudWriteBlocked()) return;
@@ -4612,48 +4899,58 @@
       const expiresAt = months > 0 ? Date.now() + (months * 30 * 24 * 60 * 60 * 1000) : 0;
 
       try {
-        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', email), {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_members', email), {
           email,
           months,
           expiresAt,
           updatedAt: Date.now()
-        });
-        showToast(months > 0 ? `បានបើក VIP (${months} ខែ) ជូន ${email}` : `បានបិទ VIP របស់ ${email}`);
+        }, { merge: true });
+
         document.getElementById('vip-grant-email-input').value = '';
+        showToast(months > 0 ? `បានបើក VIP រយៈពេល ${months} ខែ ឱ្យ ${email}` : `បានដកសិទ្ធិ VIP ពី ${email}`);
         await loadVipMembersList();
-        await syncCurrentUserVipStatus();
       } catch (err) {
         console.error(err);
-        showToast('រក្សាទុកមិនបានទេ (' + (err.code || 'error') + ')');
+        showToast('រក្សាទុក VIP មិនបានទេ (' + (err.code || 'error') + ')');
       }
     };
 
-    async function loadVipMembersList() {
-      const listEl = document.getElementById('vip-members-list');
-      if (!listEl || !db) return;
-      try {
-        const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'vip_users'));
-        const items = [];
-        snap.forEach(d => items.push(d.data()));
-        const activeItems = items.filter(x => (Number(x.expiresAt) || 0) > Date.now());
-
-        if (activeItems.length === 0) {
-          listEl.innerHTML = `<p class="text-xs text-slate-400">មិនទាន់មានសមាជិក VIP នៅឡើយទេ។</p>`;
-          return;
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        if (isAdmin) {
+          openBookEditorModal();
+        } else {
+          openAdminLoginModal();
         }
-        listEl.innerHTML = activeItems.map(item => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 text-xs">
-            <div>
-              <p class="font-bold text-slate-800">${escapeHTML(item.email)}</p>
-              <p class="text-slate-500">ផុតកំណត់៖ ${new Date(item.expiresAt).toLocaleDateString('km-KH')}</p>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">VIP</span>
-          </div>
-        `).join('');
-      } catch (err) {
-        listEl.innerHTML = `<p class="text-xs text-rose-500">មិនអាចទាញបញ្ជី VIP បានទេ</p>`;
+        return;
       }
-    }
+
+      if (e.key === 'Escape') {
+        closeCopyrightModal();
+        closeReaderAuthModal();
+        closeBookDetailModal();
+        closeBookEditorModal();
+        closeAdminLoginModal();
+        closeAdminSettingsModal();
+        closeAnalyticsModal();
+        closeConfirmModal();
+        closeVipUpgradeModal();
+        closeVipManagerModal();
+        closeAccountSecurityModal();
+        closeReaderProfileDropdown();
+        return;
+      }
+
+      const readerView = document.getElementById('reader-view');
+      if (!readerView.classList.contains('hidden')) {
+        if (e.key === 'ArrowLeft') {
+          navigateChapter(-1);
+        } else if (e.key === 'ArrowRight') {
+          navigateChapter(1);
+        }
+      }
+    });
 
     bootApplication();
   </script>
