@@ -4215,10 +4215,11 @@
         const mode = getChapterLockMode(ch);
         const canRead = canReadChapter(ch);
         let lockIcon = '';
-        if (mode === 'vip') {
-          lockIcon = canRead ? '👑 ' : '🔒👑 ';
+                if (mode === 'vip') {
+          lockIcon = canRead ? '[VIP] ' : '🔒 [VIP] ';
         } else if (mode === 'login') {
           lockIcon = canRead ? '🔓 ' : '🔒 ';
+
         }
         return `<option value="${idx}">${lockIcon}${escapeHTML(ch.title)}</option>`;
       }).join('');
