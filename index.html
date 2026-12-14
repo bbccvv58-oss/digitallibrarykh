@@ -4265,12 +4265,13 @@
           lockPill.innerHTML = isGateBlocked
             ? `<i data-lucide="crown" class="w-3 h-3"></i><span>ជំពូក VIP</span>`
             : `<i data-lucide="crown" class="w-3 h-3"></i><span>VIP បើកសោរួច</span>`;
-        } else if (lockMode === 'login') {
-          lockPill.classList.remove('hidden');
-          lockPill.innerHTML = isGateBlocked
-            ? `<i data-lucide="lock" class="w-3 h-3"></i><span>ជាប់សោ (ត្រូវចូលគណនី)</span>`
-            : `<i data-lucide="unlock" class="w-3 h-3"></i><span>បានបើកសោ</span>`;
-        } else {
+             } else if (lockMode === 'login') {
+       lockPill.classList.remove('hidden');
+       lockPill.innerHTML = isGateBlocked
+         ? `<i data-lucide="lock" class="w-3.5 h-3.5"></i>`
+         : `<i data-lucide="unlock" class="w-3.5 h-3.5"></i>`;
+     } else {
+
           lockPill.classList.add('hidden');
         }
       }
