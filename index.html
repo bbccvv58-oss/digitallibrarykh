@@ -4248,14 +4248,20 @@
       const lockMode = getChapterLockMode(chapter);
       const isLocked = lockMode !== 'free';
       const lockedPill = document.getElementById('reader-locked-pill');
-      if (isLocked) {
+            if (isLocked) {
+        const unlocked = canReadChapter(chapter);
         lockedPill.classList.remove('hidden');
-        lockedPill.innerHTML = lockMode === 'vip'
-          ? `<i data-lucide="crown" class="w-3 h-3 text-amber-500"></i><span class="text-[11px] font-bold">VIP</span>`
-          : `<i data-lucide="lock" class="w-3 h-3"></i>`;
+        if (lockMode === 'vip') {
+          lockedPill.innerHTML = `<i data-lucide="crown" class="w-3 h-3 text-amber-500"></i><span class="text-[11px] font-bold">VIP</span>`;
+        } else {
+          lockedPill.innerHTML = unlocked
+            ? `<i data-lucide="unlock" class="w-3 h-3 text-emerald-600"></i>`
+            : `<i data-lucide="lock" class="w-3 h-3"></i>`;
+        }
       } else {
         lockedPill.classList.add('hidden');
       }
+
 
       const contentContainer = document.getElementById('reader-content-body');
       const lockGateEl = document.getElementById('chapter-lock-gate');
