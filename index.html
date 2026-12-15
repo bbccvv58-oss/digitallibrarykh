@@ -4163,7 +4163,7 @@
             class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-rose-600/15 text-rose-700 hover:bg-rose-600/25 transition"
           >
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-            <span>${escapeHTML(pdfList.length === 1 ? 'ឯកសារ PDF' : (pdf.title || `PDF ទី ${toKhmerNum(idx + 1)}`))}</span>
+            <span>${escapeHTML(pdfList.length === 1 ? 'បើក PDF' : (pdf.title || `PDF ទី ${toKhmerNum(idx + 1)}`))}</span>
           </a>
         `).join('');
         readerPdfList.classList.remove('hidden');
@@ -4173,71 +4173,57 @@
       }
 
       renderReaderChapterSelect();
+
+      document.getElementById('reader-view').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
       updateReaderProfileUI();
       updateReaderCommentBadge();
       renderReaderInlineComments();
-
-      const readerView = document.getElementById('reader-view');
-      readerView.classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-
       await renderCurrentChapterContent();
-      saveReadingProgress(book.id, activeChapterIndex);
+      if (window.lucide) {
+        lucide.createIcons();
+      }
     };
 
     window.closeReader = function() {
       closeReaderProfileDropdown();
       document.getElementById('reader-view').classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
+      document.body.style.overflow = '';
       activeReaderBook = null;
     };
 
     window.selectChapter = async function(indexStr) {
-      activeChapterIndex = Number(indexStr);
+      activeChapterIndex = parseInt(indexStr, 10) || 0;
       await renderCurrentChapterContent();
-      if (activeReaderBook) {
-        saveReadingProgress(activeReaderBook.id, activeChapterIndex);
-      }
     };
 
     window.navigateChapter = async function(delta) {
       if (!activeReaderBook) return;
       const chapters = activeReaderBook.chapters || [];
-      const newIndex = activeChapterIndex + delta;
-      if (newIndex >= 0 && newIndex < chapters.length) {
-        activeChapterIndex = newIndex;
+      const nextIdx = activeChapterIndex + delta;
+      if (nextIdx >= 0 && nextIdx < chapters.length) {
+        activeChapterIndex = nextIdx;
         document.getElementById('chapter-select').value = activeChapterIndex;
         await renderCurrentChapterContent();
-        saveReadingProgress(activeReaderBook.id, activeChapterIndex);
       }
     };
 
-    async function fetchChapterTextFromGitHub(chapter) {
-      if (!chapter) return '';
-      if (chapter.content && chapter.content.trim()) {
-        return chapter.content;
-      }
-      if (!chapter.rawUrl) {
-        return 'មិនទាន់មានតំណភ្ជាប់ខ្លឹមសារសម្រាប់ជំពូកនេះនៅឡើយទេ។';
-      }
-      if (chapter._cachedText) {
-        return chapter._cachedText;
-      }
+    function splitTextToParagraphs(text) {
+      return text
+        .split(/\n+/)
+        .map(p => p.trim())
+        .filter(p => p.length > 0);
+    }
 
-      let fetchUrl = chapter.rawUrl.trim();
-      if (fetchUrl.includes('github.com') && fetchUrl.includes('/blob/')) {
-        fetchUrl = fetchUrl
-          .replace('https://github.com/', 'https://raw.githubusercontent.com/')
-          .replace('/blob/', '/');
+    function normalizeGitHubRawUrl(rawUrl) {
+      if (!rawUrl) return '';
+      let url = rawUrl.trim();
+      const ghBlobMatch = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+      if (ghBlobMatch) {
+        return `https://raw.githubusercontent.com/${ghBlobMatch[1]}/${ghBlobMatch[2]}/${ghBlobMatch[3]}`;
       }
-
-      const response = await fetch(fetchUrl);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const text = await response.text();
-      chapter._cachedText = text;
-      return text;
+      return url;
     }
 
     async function renderCurrentChapterContent() {
@@ -4245,128 +4231,141 @@
       const chapters = activeReaderBook.chapters || [];
       const chapter = chapters[activeChapterIndex];
 
-      document.getElementById('reader-chapter-badge').textContent = `ជំពូកទី ${toKhmerNum(activeChapterIndex + 1)} នៃ ${toKhmerNum(chapters.length)}`;
-      document.getElementById('reader-chapter-title').textContent = chapter ? chapter.title : '';
+      if (!chapter) {
+        document.getElementById('reader-chapter-title').textContent = 'មិនទាន់មានជំពូក';
+        document.getElementById('reader-content-body').innerHTML = '<p class="opacity-60">សៀវភៅនេះមិនទាន់មានអត្ថបទនៅឡើយទេ។</p>';
+        document.getElementById('chapter-lock-gate').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('reader-chapter-badge').textContent = `ជំពូកទី ${toKhmerNum(activeChapterIndex + 1)}`;
+      document.getElementById('reader-chapter-title').textContent = chapter.title;
       document.getElementById('bottom-chapter-indicator').textContent = `${toKhmerNum(activeChapterIndex + 1)} / ${toKhmerNum(chapters.length)}`;
 
-      document.getElementById('prev-chapter-btn').disabled = activeChapterIndex <= 0;
+      document.getElementById('prev-chapter-btn').disabled = activeChapterIndex === 0;
       document.getElementById('next-chapter-btn').disabled = activeChapterIndex >= chapters.length - 1;
 
-      const lockPill = document.getElementById('reader-locked-pill');
-      const lockGate = document.getElementById('chapter-lock-gate');
-      const contentBody = document.getElementById('reader-content-body');
-
       const lockMode = getChapterLockMode(chapter);
-      const isGateBlocked = !canReadChapter(chapter);
+      const isLocked = lockMode !== 'free';
+      const lockedPill = document.getElementById('reader-locked-pill');
+      if (isLocked) {
+        lockedPill.classList.remove('hidden');
+        lockedPill.innerHTML = lockMode === 'vip'
+          ? `<i data-lucide="crown" class="w-3 h-3 text-amber-500"></i><span class="text-[11px] font-bold">VIP</span>`
+          : `<i data-lucide="lock" class="w-3 h-3"></i>`;
+      } else {
+        lockedPill.classList.add('hidden');
+      }
 
-      if (lockPill) {
-        if (lockMode === 'vip') {
-          lockPill.classList.remove('hidden');
-          lockPill.innerHTML = isGateBlocked
-            ? `<i data-lucide="crown" class="w-3 h-3"></i><span>ជំពូក VIP</span>`
-            : `<i data-lucide="crown" class="w-3 h-3"></i><span>VIP</span>`;
-             } else if (lockMode === 'login') {
-       lockPill.classList.remove('hidden');
-       lockPill.innerHTML = isGateBlocked
-         ? `<i data-lucide="lock" class="w-3.5 h-3.5"></i>`
-         : `<i data-lucide="unlock" class="w-3.5 h-3.5"></i>`;
-     } else {
+      const contentContainer = document.getElementById('reader-content-body');
+      const lockGateEl = document.getElementById('chapter-lock-gate');
+      const scrollContainer = document.getElementById('reader-scroll-container');
+      scrollContainer.scrollTop = 0;
 
-          lockPill.classList.add('hidden');
+      const fetchUrl = normalizeGitHubRawUrl(chapter.githubUrl || chapter.contentUrl || '');
+
+      let rawText = chapter.content || '';
+      if (fetchUrl) {
+        contentContainer.innerHTML = `
+          <div class="flex items-center justify-center gap-2.5 py-12 opacity-70 text-base">
+            <span class="inline-block w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
+            <span>កំពុងទាញយកអត្ថបទពី GitHub...</span>
+          </div>
+        `;
+        try {
+          const response = await fetch(fetchUrl);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          rawText = await response.text();
+        } catch (err) {
+          console.error("Failed to fetch GitHub Raw URL:", err);
+          contentContainer.innerHTML = `
+            <div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-sm space-y-2">
+              <p class="font-bold">មិនអាចទាញយកអត្ថបទពីតំណភ្ជាប់ GitHub បានទេ!</p>
+              <p class="text-xs opacity-85">សូមពិនិត្យមើលថាតើតំណភ្ជាប់ <strong>GitHub Raw URL</strong> ត្រឹមត្រូវ ឬ Repository ជា Public ដែរឬទេ។</p>
+              <p class="text-xs font-mono break-all opacity-75">${escapeHTML(fetchUrl)}</p>
+            </div>
+          `;
+          lockGateEl.classList.add('hidden');
+          saveReadingProgress(activeReaderBook.id, activeChapterIndex);
+          updateReadingProgress();
+          return;
         }
       }
 
-      const scrollContainer = document.getElementById('reader-scroll-container');
-      scrollContainer.scrollTop = 0;
-      document.getElementById('reading-progress-bar').style.width = '0%';
+      const paragraphs = splitTextToParagraphs(rawText);
 
-      contentBody.innerHTML = `
-        <div class="flex flex-col items-center justify-center py-12 opacity-65 space-y-3">
-          <div class="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
-          <p class="text-sm font-sans">កំពុងទាញយកអត្ថបទពី GitHub...</p>
-        </div>
-      `;
-      if (lockGate) lockGate.classList.add('hidden');
+      if (isLocked && !canReadChapter(chapter)) {
+        const previewParas = paragraphs.slice(0, Math.min(3, Math.max(1, paragraphs.length)));
+        const previewHtml = previewParas.length > 0
+          ? previewParas.map(p => `<p class="indent-8">${escapeHTML(p)}</p>`).join('')
+          : `<p class="indent-8 opacity-75">ជំពូកនេះត្រូវបានចាក់សោ។</p>`;
 
-      try {
-        const rawText = await fetchChapterTextFromGitHub(chapter);
-        const paragraphs = rawText
-          .split(/\n+/)
-          .map(p => p.trim())
-          .filter(p => p.length > 0);
-
-        if (isGateBlocked) {
-          const previewParagraphs = paragraphs.slice(0, 2);
-          contentBody.innerHTML = `
-            <div class="relative select-none">
-              <div class="space-y-4">
-                ${previewParagraphs.map(p => `<p>${escapeHTML(p)}</p>`).join('')}
-              </div>
-              <div class="teaser-fade-overlay pointer-events-none absolute inset-x-0 bottom-0 h-28"></div>
+        contentContainer.innerHTML = `
+          <div class="relative overflow-hidden select-none">
+            <div class="space-y-4">
+              ${previewHtml}
             </div>
-          `;
-
-          if (lockGate) {
-            const headingEl = document.getElementById('lock-gate-heading');
-            const subtextEl = document.getElementById('lock-gate-subtext');
-            const benefitsEl = document.getElementById('lock-gate-benefits');
-            const loginActionsEl = document.getElementById('lock-gate-login-actions');
-            const vipActionsEl = document.getElementById('lock-gate-vip-actions');
-
-            if (lockMode === 'vip') {
-              if (headingEl) headingEl.textContent = 'ជំពូកនេះសម្រាប់សមាជិក VIP 👑';
-              if (subtextEl) subtextEl.textContent = 'ដំឡើងគណនី VIP ដើម្បីអានគ្រប់ជំពូកពិសេសដោយគ្មានដែនកំណត់៖';
-              if (benefitsEl) {
-                benefitsEl.innerHTML = `
-                  <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i><span>បើកអានគ្រប់ជំពូក VIP ទាំងអស់ភ្លាមៗ</span></li>
-                  <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i><span>គាំទ្រការបកប្រែ និងការបង្កើតស្នាដៃថ្មីៗបន្តទៀត</span></li>
-                  <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i><span>តម្លៃសមរម្យចាប់ពី $1.50 / ខែ (ស្កេន KHQR)</span></li>
-                `;
-              }
-              if (loginActionsEl) loginActionsEl.classList.add('hidden');
-              if (vipActionsEl) vipActionsEl.classList.remove('hidden');
-            } else {
-              if (headingEl) headingEl.textContent = 'ចូលគណនីដើម្បីបន្តអានជំពូកនេះ';
-              if (subtextEl) subtextEl.textContent = 'អត្ថប្រយោជន៍បន្ថែមដែលអ្នកនឹងទទួលបាន៖';
-              if (benefitsEl) {
-                benefitsEl.innerHTML = `
-                  <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>បើកអានជំពូកពិសេសៗទាំងអស់ដោយឥតគិតថ្លៃ</span></li>
-                  <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>រក្សាទុកសៀវភៅដែលចូលចិត្ត និងតាមដានប្រវត្តិអានរបស់អ្នក</span></li>
-                  <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>ចែករំលែកមតិយោបល់ជាមួយអ្នកអានផ្សេងទៀត</span></li>
-                `;
-              }
-              if (loginActionsEl) loginActionsEl.classList.remove('hidden');
-              if (vipActionsEl) vipActionsEl.classList.add('hidden');
-            }
-            lockGate.classList.remove('hidden');
-          }
-        } else {
-          if (lockGate) lockGate.classList.add('hidden');
-          contentBody.innerHTML = paragraphs
-            .map(p => `<p>${escapeHTML(p)}</p>`)
-            .join('');
-        }
-      } catch (err) {
-        if (lockGate) lockGate.classList.add('hidden');
-        contentBody.innerHTML = `
-          <div class="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-center space-y-2 font-sans">
-            <p class="text-sm font-bold text-rose-600">មិនអាចទាញយកអត្ថបទពី GitHub បានទេ</p>
-            <p class="text-xs opacity-75">សូមពិនិត្យមើលតំណភ្ជាប់ GitHub Raw URL របស់ជំពូកនេះម្តងទៀត ឬពិនិត្យការភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក។</p>
+            <div class="teaser-fade-overlay absolute inset-x-0 bottom-0 h-28 pointer-events-none"></div>
           </div>
         `;
+
+        const gateHeading = document.getElementById('lock-gate-heading');
+        const gateSubtext = document.getElementById('lock-gate-subtext');
+        const gateIconBox = document.getElementById('lock-gate-icon-box');
+        const gateBenefits = document.getElementById('lock-gate-benefits');
+        const loginActions = document.getElementById('lock-gate-login-actions');
+        const vipActions = document.getElementById('lock-gate-vip-actions');
+
+        if (lockMode === 'vip') {
+          gateHeading.textContent = 'ជំពូកនេះសម្រាប់សមាជិក VIP ប៉ុណ្ណោះ';
+          gateSubtext.textContent = 'ដំឡើងគណនី VIP ដើម្បីអានជំពូកពិសេសទាំងអស់ដោយគ្មានដែនកំណត់៖';
+          gateIconBox.className = 'w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center mx-auto mb-4 shadow-inner';
+          gateIconBox.innerHTML = `<i data-lucide="crown" class="w-7 h-7"></i>`;
+          gateBenefits.innerHTML = `
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i><span>បើកសោអានគ្រប់ជំពូក VIP ទាំងអស់ភ្លាមៗ</span></li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i><span>គាំទ្រក្រុមការងារបកប្រែ និងបោះពុម្ពសៀវភៅខ្មែរ</span></li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-amber-400 shrink-0"></i><span>តម្លៃសមរម្យចាប់ពី $1.50 / ខែ (ទូទាត់តាម KHQR)</span></li>
+          `;
+          loginActions.classList.add('hidden');
+          vipActions.classList.remove('hidden');
+        } else {
+          gateHeading.textContent = 'ចូលគណនីដើម្បីបន្តអានជំពូកនេះ';
+          gateSubtext.textContent = 'អត្ថប្រយោជន៍បន្ថែមដែលអ្នកនឹងទទួលបាន៖';
+          gateIconBox.className = 'w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center mx-auto mb-4 shadow-inner';
+          gateIconBox.innerHTML = `<i data-lucide="lock" class="w-7 h-7"></i>`;
+          gateBenefits.innerHTML = `
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>បើកអានជំពូកពិសេសៗទាំងអស់ដោយឥតគិតថ្លៃ</span></li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>រក្សាទុកសៀវភៅដែលចូលចិត្ត និងតាមដានប្រវត្តិអានរបស់អ្នក</span></li>
+            <li class="flex items-center gap-2.5"><i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>ចែករំលែកមតិយោបល់ជាមួយអ្នកអានផ្សេងទៀត</span></li>
+          `;
+          vipActions.classList.add('hidden');
+          loginActions.classList.remove('hidden');
+        }
+
+        lockGateEl.classList.remove('hidden');
+      } else {
+        lockGateEl.classList.add('hidden');
+        contentContainer.innerHTML = paragraphs.length > 0
+          ? paragraphs.map(p => `<p class="indent-8">${escapeHTML(p)}</p>`).join('')
+          : '<p class="opacity-60">ជំពូកនេះមិនទាន់មានខ្លឹមសារនៅឡើយទេ។</p>';
       }
 
       if (window.lucide) {
         lucide.createIcons();
       }
+
+      saveReadingProgress(activeReaderBook.id, activeChapterIndex);
+      updateReadingProgress();
     }
 
     window.updateReadingProgress = function() {
       const el = document.getElementById('reader-scroll-container');
       const scrollTop = el.scrollTop;
       const scrollHeight = el.scrollHeight - el.clientHeight;
-      const progress = scrollHeight > 0 ? Math.min(100, Math.round((scrollTop / scrollHeight) * 100)) : 100;
-      document.getElementById('reading-progress-bar').style.width = `${progress}%`;
+      const percent = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 100;
+      document.getElementById('reading-progress-bar').style.width = `${percent}%`;
     };
 
     window.setReaderTheme = function(theme) {
@@ -4376,7 +4375,8 @@
     };
 
     window.changeFontSize = function(delta) {
-      readerSettings.fontSize = Math.max(14, Math.min(30, readerSettings.fontSize + delta));
+      const nextSize = Math.max(14, Math.min(30, readerSettings.fontSize + delta));
+      readerSettings.fontSize = nextSize;
       saveReaderSettings();
       applyReaderSettings();
     };
@@ -4393,21 +4393,21 @@
 
     function applyReaderSettings() {
       const readerView = document.getElementById('reader-view');
-      const header = document.getElementById('reader-header');
+      const readerHeader = document.getElementById('reader-header');
       const contentBody = document.getElementById('reader-content-body');
 
       readerView.classList.remove('bg-white', 'text-slate-800', 'bg-[#f6efe2]', 'text-[#433422]', 'bg-slate-950', 'text-slate-200', 'theme-sepia', 'theme-dark');
-      header.classList.remove('border-stone-200/80', 'border-[#e2d6c1]', 'border-slate-800');
+      readerHeader.classList.remove('bg-white/95', 'border-stone-200/80', 'bg-[#efe6d5]/95', 'border-[#dcd0ba]', 'bg-slate-900/95', 'border-slate-800');
 
       if (readerSettings.theme === 'sepia') {
         readerView.classList.add('bg-[#f6efe2]', 'text-[#433422]', 'theme-sepia');
-        header.classList.add('border-[#e2d6c1]');
+        readerHeader.classList.add('bg-[#efe6d5]/95', 'border-[#dcd0ba]');
       } else if (readerSettings.theme === 'dark') {
         readerView.classList.add('bg-slate-950', 'text-slate-200', 'theme-dark');
-        header.classList.add('border-slate-800');
+        readerHeader.classList.add('bg-slate-900/95', 'border-slate-800');
       } else {
         readerView.classList.add('bg-white', 'text-slate-800');
-        header.classList.add('border-stone-200/80');
+        readerHeader.classList.add('bg-white/95', 'border-stone-200/80');
       }
 
       contentBody.style.fontSize = `${readerSettings.fontSize}px`;
@@ -4424,48 +4424,46 @@
 
       document.querySelectorAll('.lh-btn').forEach(btn => {
         if (btn.getAttribute('data-lh-btn') === String(readerSettings.lineHeight)) {
-          btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
-          btn.classList.remove('border-stone-200', 'text-slate-700');
+          btn.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-800');
         } else {
-          btn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
-          btn.classList.add('border-stone-200', 'text-slate-700');
+          btn.classList.remove('border-emerald-600', 'bg-emerald-50', 'text-emerald-800');
         }
       });
     }
 
-    // ==========================================
-    // ADMIN BOOK EDITOR (GitHub Raw URL + Multiple PDF + Audio + Lock Chapter)
-    // ==========================================
-    const GRADIENTS = [
+    const COVER_GRADIENTS = [
       'from-emerald-800 via-teal-900 to-slate-900',
-      'from-amber-700 via-orange-800 to-rose-950',
-      'from-indigo-800 via-blue-900 to-slate-900',
-      'from-teal-700 via-emerald-800 to-cyan-950',
-      'from-purple-800 via-fuchsia-900 to-slate-950'
+      'from-amber-800 via-orange-900 to-stone-900',
+      'from-indigo-900 via-blue-900 to-slate-900',
+      'from-rose-900 via-red-950 to-stone-950',
+      'from-teal-800 via-cyan-950 to-slate-900'
     ];
 
     window.openBookEditorModal = function(bookId = null) {
-      if (!isAdmin) return;
+      if (!isAdmin) {
+        openAdminLoginModal();
+        return;
+      }
 
-      const modal = document.getElementById('book-editor-modal');
-      const modalTitle = document.getElementById('editor-modal-title');
-      const saveBtn = document.getElementById('save-book-btn');
-      const chaptersContainer = document.getElementById('chapters-builder-container');
+      const form = document.getElementById('book-editor-form');
+      form.reset();
+      document.getElementById('edit-book-id').value = bookId || '';
+
       const pdfsContainer = document.getElementById('pdfs-builder-container');
-      const audiosContainer = document.getElementById('audios-builder-container');
-
-      chaptersContainer.innerHTML = '';
       pdfsContainer.innerHTML = '';
+
+      const audiosContainer = document.getElementById('audios-builder-container');
       audiosContainer.innerHTML = '';
+
+      const chaptersContainer = document.getElementById('chapters-builder-container');
+      chaptersContainer.innerHTML = '';
 
       if (bookId) {
         const book = allBooks.find(b => b.id === bookId);
         if (!book) return;
+        document.getElementById('editor-modal-title').textContent = 'កែសម្រួលព័ត៌មានសៀវភៅ';
+        document.getElementById('save-book-btn').innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>រក្សាទុកការកែប្រែ</span>`;
 
-        modalTitle.textContent = 'កែសម្រួលព័ត៌មានសៀវភៅ';
-        saveBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>រក្សាទុកការកែប្រែ</span>`;
-
-        document.getElementById('edit-book-id').value = book.id;
         document.getElementById('book-title-input').value = book.title || '';
         document.getElementById('book-author-input').value = book.author || '';
         document.getElementById('book-category-input').value = book.category || 'រឿងប្រលោមលោក';
@@ -4474,33 +4472,34 @@
 
         const existingPdfs = getBookPdfList(book);
         if (existingPdfs.length > 0) {
-          existingPdfs.forEach(pdf => addPdfInputBlock(pdf.title, pdf.url));
+          existingPdfs.forEach(pdf => {
+            addPdfInputBlock(pdf.title, pdf.url);
+          });
         } else {
           addPdfInputBlock('', '');
         }
 
         const existingAudios = getBookAudioList(book);
         if (existingAudios.length > 0) {
-          existingAudios.forEach(aud => addAudioInputBlock(aud.title, aud.url));
+          existingAudios.forEach(aud => {
+            addAudioInputBlock(aud.title, aud.url);
+          });
         } else {
           addAudioInputBlock('', '');
         }
 
         (book.chapters || []).forEach(ch => {
-          addChapterInputBlock(ch.title, ch.rawUrl || '', getChapterLockMode(ch));
+          addChapterInputBlock(ch.title, ch.githubUrl || ch.contentUrl || '', ch.content || '', getChapterLockMode(ch));
         });
       } else {
-        modalTitle.textContent = 'បង្ហោះសៀវភៅថ្មី (ប្រើ GitHub Raw URL & PDF)';
-        saveBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i><span>ផ្សព្វផ្សាយសៀវភៅ</span>`;
-
-        document.getElementById('book-editor-form').reset();
-        document.getElementById('edit-book-id').value = '';
+        document.getElementById('editor-modal-title').textContent = 'បង្ហោះសៀវភៅថ្មី (ប្រើ GitHub Raw URL & PDF)';
+        document.getElementById('save-book-btn').innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i><span>ផ្សព្វផ្សាយសៀវភៅ</span>`;
         addPdfInputBlock('', '');
         addAudioInputBlock('', '');
-        addChapterInputBlock('ជំពូកទី 1៖ ', '', 'free');
+        addChapterInputBlock('ជំពូកទី 1៖ ', '', '', 'free');
       }
 
-      modal.classList.remove('hidden');
+      document.getElementById('book-editor-modal').classList.remove('hidden');
       if (window.lucide) {
         lucide.createIcons();
       }
@@ -4510,46 +4509,51 @@
       document.getElementById('book-editor-modal').classList.add('hidden');
     };
 
-    window.addChapterInputBlock = function(titleVal = '', rawUrlVal = '', lockModeVal = 'free') {
+    window.addChapterInputBlock = function(defaultTitle = '', defaultGithubUrl = '', fallbackContent = '', lockMode = 'free') {
       const container = document.getElementById('chapters-builder-container');
       const index = container.children.length + 1;
-      const normalizedMode = lockModeVal === true ? 'login' : (lockModeVal || 'free');
+      const modeVal = (lockMode === true || lockMode === 'login') ? 'login' : (lockMode === 'vip' ? 'vip' : 'free');
 
       const block = document.createElement('div');
-      block.className = 'chapter-input-block p-4 rounded-xl bg-stone-50 border border-stone-200/90 space-y-3';
+      block.className = 'chapter-input-block p-4 rounded-2xl bg-stone-50 border border-stone-200/90 space-y-3 relative';
       block.innerHTML = `
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <span class="chapter-number-badge text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">
-              ជំពូកទី ${toKhmerNum(index)}
-            </span>
-            <select class="chapter-lock-mode-select px-2.5 py-1 rounded-lg border border-stone-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer outline-none focus:border-emerald-600">
-              <option value="free" ${normalizedMode === 'free' ? 'selected' : ''}>🔓 បើកចំហ (Free)</option>
-              <option value="login" ${normalizedMode === 'login' ? 'selected' : ''}>🔑 តម្រូវឱ្យ Login</option>
-              <option value="vip" ${normalizedMode === 'vip' ? 'selected' : ''}>👑 សម្រាប់ VIP</option>
+          <span class="chapter-number-badge text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">
+            ជំពូកទី ${toKhmerNum(index)}
+          </span>
+          <div class="flex items-center gap-2.5">
+            <select class="chapter-lock-select px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50/90 text-xs font-semibold text-amber-900 cursor-pointer outline-none focus:border-emerald-600">
+              <option value="free" ${modeVal === 'free' ? 'selected' : ''}>🔓 បើកចំហ (Free)</option>
+              <option value="login" ${modeVal === 'login' ? 'selected' : ''}>🔑 តម្រូវឱ្យ Login</option>
+              <option value="vip" ${modeVal === 'vip' ? 'selected' : ''}>👑 តម្រូវឱ្យ VIP</option>
             </select>
+            <button type="button" onclick="removeChapterInputBlock(this)" class="text-xs text-rose-500 hover:text-rose-700 font-medium flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>លុប</span>
+            </button>
           </div>
-          <button type="button" onclick="removeChapterInputBlock(this)" class="text-xs text-rose-500 hover:text-rose-700 font-medium flex items-center gap-1">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            <span>លុបជំពូក</span>
-          </button>
         </div>
-        <input 
-          type="text" 
-          class="chapter-title-field w-full px-3 py-2 rounded-lg border border-stone-200 bg-white focus:border-emerald-600 text-sm font-medium outline-none" 
-          placeholder="ចំណងជើងជំពូក (ឧទាហរណ៍៖ ជំពូកទី 1៖ ការចាប់ផ្តើម)" 
-          value="${escapeHTML(titleVal)}"
-          required
-        />
         <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">តំណភ្ជាប់ GitHub Raw URL (.txt) <span class="text-rose-500">*</span></label>
           <input 
-            type="url" 
-            class="chapter-rawurl-field w-full px-3 py-2 rounded-lg border border-stone-200 bg-white focus:border-emerald-600 text-xs sm:text-sm outline-none" 
-            placeholder="https://raw.githubusercontent.com/username/repo/main/chapter1.txt" 
-            value="${escapeHTML(rawUrlVal)}"
+            type="text" 
+            class="chapter-title-field w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white focus:border-emerald-600 text-sm font-medium outline-none" 
+            placeholder="ចំណងជើងជំពូក (ឧទាហរណ៍៖ ជំពូកទី 1៖ ការចាប់ផ្តើម)" 
+            value="${escapeHTML(defaultTitle)}"
             required
           />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span>តំណភ្ជាប់ GitHub Raw URL (file .txt ឬ .md)</span>
+          </label>
+          <input 
+            type="url" 
+            class="chapter-github-url-field w-full px-3.5 py-2 rounded-xl border border-stone-200 bg-white focus:border-emerald-600 text-sm outline-none font-mono" 
+            placeholder="https://raw.githubusercontent.com/username/repo/main/ch1.txt" 
+            value="${escapeHTML(defaultGithubUrl)}"
+          />
+          <input type="hidden" class="chapter-fallback-content" value="${escapeHTML(fallbackContent)}" />
         </div>
       `;
       container.appendChild(block);
@@ -4561,15 +4565,12 @@
 
     window.setAllChaptersLockMode = function(mode) {
       if (!mode) return;
-      document.querySelectorAll('#chapters-builder-container .chapter-lock-mode-select').forEach(sel => {
+      const selects = document.querySelectorAll('#chapters-builder-container .chapter-lock-select');
+      selects.forEach(sel => {
         sel.value = mode;
       });
-      const labels = {
-        free: 'បានបើកចំហគ្រប់ជំពូក (Free)',
-        login: 'បានចាក់សោគ្រប់ជំពូក (តម្រូវឱ្យ Login)',
-        vip: 'បានចាក់សោ VIP គ្រប់ជំពូក'
-      };
-      showToast(labels[mode] || 'បានធ្វើបច្ចុប្បន្នភាព');
+      const label = mode === 'vip' ? 'VIP ទាំងអស់' : mode === 'login' ? 'Login ទាំងអស់' : 'បើកចំហទាំងអស់';
+      showToast(`បានកំណត់គ្រប់ជំពូកជា៖ ${label}`);
     };
 
     window.removeChapterInputBlock = function(btn) {
@@ -4583,7 +4584,7 @@
     };
 
     function renumberChapterBlocks() {
-      const blocks = document.querySelectorAll('.chapter-input-block');
+      const blocks = document.querySelectorAll('#chapters-builder-container .chapter-input-block');
       blocks.forEach((blk, i) => {
         blk.querySelector('.chapter-number-badge').textContent = `ជំពូកទី ${toKhmerNum(i + 1)}`;
       });
@@ -4593,7 +4594,7 @@
       e.preventDefault();
       if (!isAdmin) return;
 
-      const editId = document.getElementById('edit-book-id').value.trim();
+      const editId = document.getElementById('edit-book-id').value;
       const title = document.getElementById('book-title-input').value.trim();
       const author = document.getElementById('book-author-input').value.trim();
       const category = document.getElementById('book-category-input').value;
@@ -4626,20 +4627,27 @@
         }
       });
 
-      const chapterBlocks = document.querySelectorAll('.chapter-input-block');
+      const chapterBlocks = document.querySelectorAll('#chapters-builder-container .chapter-input-block');
       const chapters = [];
       chapterBlocks.forEach((blk, idx) => {
-        const chTitle = blk.querySelector('.chapter-title-field').value.trim();
-        const chRawUrl = blk.querySelector('.chapter-rawurl-field').value.trim();
-        const lockSelect = blk.querySelector('.chapter-lock-mode-select');
+        const chTitle = blk.querySelector('.chapter-title-field').value.trim() || `ជំពូកទី ${toKhmerNum(idx + 1)}`;
+        const chGithubUrl = normalizeGitHubRawUrl(blk.querySelector('.chapter-github-url-field').value.trim());
+        const fallbackText = blk.querySelector('.chapter-fallback-content').value || '';
+        const lockSelect = blk.querySelector('.chapter-lock-select');
         const lockType = lockSelect ? lockSelect.value : 'free';
-        if (chTitle && chRawUrl) {
-          chapters.push({
-            title: chTitle || `ជំពូកទី ${toKhmerNum(idx + 1)}`,
-            rawUrl: chRawUrl,
-            lockType: lockType,
-            isLocked: lockType !== 'free'
-          });
+        const isLocked = lockType !== 'free';
+
+        if (chGithubUrl || fallbackText) {
+          const chObj = {
+            title: chTitle,
+            githubUrl: chGithubUrl,
+            lockType,
+            isLocked
+          };
+          if (!chGithubUrl && fallbackText) {
+            chObj.content = fallbackText;
+          }
+          chapters.push(chObj);
         }
       });
 
@@ -4652,17 +4660,20 @@
       saveBtn.disabled = true;
       saveBtn.innerHTML = `<span>កំពុងរក្សាទុក...</span>`;
 
-      const bookPayload = {
+      const randomGradient = COVER_GRADIENTS[Math.floor(Math.random() * COVER_GRADIENTS.length)];
+
+      const bookData = {
         title,
         author,
         category,
-        coverUrl: coverUrl || '',
-        pdfFiles: pdfFiles,
+        coverUrl,
+        pdfFiles,
         pdfUrl: pdfFiles.length > 0 ? pdfFiles[0].url : '',
-        audioFiles: audioFiles,
+        audioFiles,
         audioUrl: audioFiles.length > 0 ? audioFiles[0].url : '',
         description,
-        chapters
+        chapters,
+        updatedAt: Date.now()
       };
 
       if (cloudWriteBlocked()) {
@@ -4674,20 +4685,19 @@
 
       try {
         if (editId) {
-          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'books', editId), bookPayload);
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'books', editId), bookData);
           showToast('បានកែសម្រួលសៀវភៅជោគជ័យ!');
         } else {
-          bookPayload.coverGradient = GRADIENTS[Math.floor(Math.random() * GRADIENTS.length)];
-          bookPayload.createdAt = Date.now();
-          bookPayload.likes = 0;
-          bookPayload.views = 0;
-          await addDoc(getBooksCollection(), bookPayload);
-          showToast('បានផ្សព្វផ្សាយសៀវភៅថ្មីជោគជ័យ!');
+          bookData.coverGradient = randomGradient;
+          bookData.createdAt = Date.now();
+          await addDoc(getBooksCollection(), bookData);
+          showToast('បានបង្ហោះសៀវភៅថ្មីទៅកាន់បណ្ណាល័យ!');
         }
+
         closeBookEditorModal();
       } catch (err) {
         console.error("Error saving book:", err);
-        showToast('មានបញ្ហាក្នុងការរក្សាទុកសៀវភៅ (' + (err.code || 'error') + ')');
+        showToast('មានបញ្ហាក្នុងការរក្សាទុក (' + (err.code || 'error') + ')');
       } finally {
         saveBtn.disabled = false;
         saveBtn.innerHTML = `<i data-lucide="upload-cloud" class="w-4 h-4"></i><span>ផ្សព្វផ្សាយសៀវភៅ</span>`;
@@ -4700,11 +4710,9 @@
     window.confirmDeleteBook = function(bookId) {
       if (!isAdmin) return;
       const book = allBooks.find(b => b.id === bookId);
-      if (!book) return;
-
       openConfirmModal(
         'លុបសៀវភៅចេញពីបណ្ណាល័យ',
-        `តើអ្នកពិតជាចង់លុបសៀវភៅ "${book.title}" មែនទេ?`,
+        `តើអ្នកពិតជាចង់លុបសៀវភៅ "${book ? book.title : ''}" មែនទេ?`,
         async () => {
           if (cloudWriteBlocked()) return;
           try {
@@ -4718,349 +4726,20 @@
       );
     };
 
-    // ==========================================
-    // VIP MEMBERSHIP & KHQR PAYMENT SYSTEM (WITH DIRECT RECEIPT UPLOAD)
-    // ==========================================
-    let selectedVipMonths = 1;
-    let selectedVipPrice = 1.5;
-    let selectedVipLabel = '១ ខែ ($1.5)';
-
-    async function syncCurrentUserVipStatus() {
-      currentUserVipExpiresAt = 0;
-      if (!currentUser || currentUser.isAnonymous || !currentUser.email || useLocalFallback || !db) {
-        updateVipDropdownLabel();
-        return;
-      }
-      try {
-        const emailKey = currentUser.email.trim().toLowerCase();
-        const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_members', emailKey));
-        if (snap.exists()) {
-          currentUserVipExpiresAt = Number(snap.data().expiresAt || 0);
-        }
-      } catch (err) {
-        console.warn('VIP status check failed:', err);
-      }
-      updateVipDropdownLabel();
-    }
-
-    function updateVipDropdownLabel() {
-      const lbl = document.getElementById('dropdown-vip-status-label');
-      if (!lbl) return;
-      if (isUserActiveVip()) {
-        const expDate = currentUserVipExpiresAt > Date.now()
-          ? new Date(currentUserVipExpiresAt).toLocaleDateString('km-KH')
-          : 'អចិន្ត្រៃយ៍';
-        lbl.textContent = `សមាជិក VIP (${expDate})`;
-      } else {
-        lbl.textContent = 'ដំឡើងគណនី VIP';
-      }
-    }
-
-    window.selectVipPlan = function(months, price, label) {
-      selectedVipMonths = months;
-      selectedVipPrice = price;
-      selectedVipLabel = label;
-
-      const priceEl = document.getElementById('selected-vip-price-label');
-      if (priceEl) priceEl.textContent = `$${Number(price).toFixed(2)}`;
-
-      document.querySelectorAll('#vip-plans-grid .vip-plan-btn').forEach(card => {
-        const isMatch = Number(card.getAttribute('data-vip-months')) === months;
-        const pill = card.querySelector('.vip-select-pill');
-        if (isMatch) {
-          card.classList.remove('bg-[#f4efe6]', 'text-slate-900');
-          card.classList.add('bg-[#c83e2b]', 'text-white');
-          if (pill) {
-            pill.className = 'vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#f4efe6] text-slate-900 text-xs font-extrabold text-center transition';
-            pill.textContent = 'បានជ្រើសរើស ✓';
-          }
-        } else {
-          card.classList.remove('bg-[#c83e2b]', 'text-white');
-          card.classList.add('bg-[#f4efe6]', 'text-slate-900');
-          if (pill) {
-            pill.className = 'vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#1a1a1a] text-white text-xs font-extrabold text-center transition';
-            pill.textContent = 'ជ្រើសរើសគម្រោងនេះ';
-          }
-        }
-      });
-    };
-
-    window.showVipPlansStep = function() {
-      document.getElementById('vip-step-checkout').classList.add('hidden');
-      document.getElementById('vip-step-plans').classList.remove('hidden');
-    };
-
-    window.showVipCheckoutStep = function() {
-      if (!currentUser || currentUser.isAnonymous) {
-        closeVipUpgradeModal();
-        openReaderAuthModal('login');
-        showToast('សូមចូលគណនីរបស់អ្នកជាមុនសិន មុននឹងបង់ប្រាក់ VIP');
-        return;
-      }
-      document.getElementById('vip-step-plans').classList.add('hidden');
-      document.getElementById('vip-step-checkout').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    };
-
-    window.openVipUpgradeModal = function() {
-      if (!currentUser || currentUser.isAnonymous) {
-        openReaderAuthModal('login');
-        showToast('សូមចូលគណនីរបស់អ្នកជាមុនសិន មុននឹងដំឡើង VIP');
-        return;
-      }
-      const emailDisplay = document.getElementById('vip-user-email-display');
-      if (emailDisplay) emailDisplay.textContent = currentUser.email || '—';
-      showVipPlansStep();
-      selectVipPlan(selectedVipMonths || 1, selectedVipPrice || 1.5, selectedVipLabel || '១ ខែ ($1.5)');
-      document.getElementById('vip-upgrade-modal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    };
-
-    window.closeVipUpgradeModal = function() {
-      document.getElementById('vip-upgrade-modal').classList.add('hidden');
-    };
-
-    window.handleDirectVipReceiptSubmit = async function(e) {
-      e.preventDefault();
-      if (!currentUser || currentUser.isAnonymous) {
-        openReaderAuthModal('login');
-        return;
-      }
-
-      const fileInput = document.getElementById('vip-receipt-file');
-      const file = fileInput && fileInput.files && fileInput.files[0];
-      if (!file) {
-        showToast('សូមជ្រើសរើសរូបភាពវិក្កយបត្រជាមុនសិន!');
-        return;
-      }
-
-      const btn = document.getElementById('vip-receipt-submit-btn');
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>កំពុងបញ្ជូនវិក្កយបត្រ...</span>`;
-      if (window.lucide) lucide.createIcons();
-
-      try {
-        const imageBase64 = await compressReceiptImage(file);
-        const res = await fetch('https://digitallibrarykh-vip.netlify.app/.netlify/functions/submit-vip', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: currentUser.email,
-            name: currentUser.displayName || '',
-            months: selectedVipMonths,
-            price: selectedVipPrice,
-            label: selectedVipLabel,
-            imageBase64
-          })
-        });
-
-        if (!res.ok) throw new Error('Failed to submit');
-        fileInput.value = '';
-        closeVipUpgradeModal();
-        showToast('បានបញ្ជូនវិក្កយបត្រជោគជ័យ! សូមរង់ចាំ Admin អនុម័តបន្តិច');
-      } catch (err) {
-        console.error(err);
-        showToast('មានបញ្ហាក្នុងការបញ្ជូនវិក្កយបត្រ សូមព្យាយាមម្តងទៀត');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>បញ្ជូនវិក្កយបត្រទៅ Admin</span>`;
-        if (window.lucide) lucide.createIcons();
-      }
-    };
-
-    function compressReceiptImage(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const maxW = 800;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.7));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-      const fileInput = document.getElementById('vip-receipt-file');
-      const file = fileInput && fileInput.files && fileInput.files[0];
-      if (!file) {
-        showToast('សូមជ្រើសរើសរូបភាពវិក្កយបត្រជាមុនសិន!');
-        return;
-      }
-
-      const btn = document.getElementById('vip-receipt-submit-btn');
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>កំពុងបញ្ជូនវិក្កយបត្រ...</span>`;
-      if (window.lucide) lucide.createIcons();
-
-      try {
-                       const res = await fetch('https://digitallibrarykh-vip.netlify.app/.netlify/functions/submit-vip', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: currentUser.email,
-            name: currentUser.displayName || '',
-            months: selectedVipMonths,
-            price: selectedVipPrice,
-            label: selectedVipLabel,
-            imageBase64
-          })
-        });
-
-        if (!res.ok) throw new Error('Failed to submit');
-        fileInput.value = '';
-        closeVipUpgradeModal();
-        showToast('បានបញ្ជូនវិក្កយបត្រជោគជ័យ! សូមរង់ចាំ Admin អនុម័តបន្តិច');
-      } catch (err) {
-        console.error(err);
-        showToast('មានបញ្ហាក្នុងការបញ្ជូនវិក្កយបត្រ សូមព្យាយាមម្តងទៀត');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>បញ្ជូនវិក្កយបត្រទៅ Admin</span>`;
-        if (window.lucide) lucide.createIcons();
-      }
-    };
-
-    function compressReceiptImage(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const maxW = 800;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.7));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    }
-
-    window.openVipManagerModal = async function() {
-      if (!isAdmin) return;
-      document.getElementById('vip-manager-modal').classList.remove('hidden');
-      await loadVipMembersList();
-      if (window.lucide) lucide.createIcons();
-    };
-
-    window.closeVipManagerModal = function() {
-      document.getElementById('vip-manager-modal').classList.add('hidden');
-    };
-
-    async function loadVipMembersList() {
-      const container = document.getElementById('vip-members-list');
-      if (!container || useLocalFallback || !db) return;
-      try {
-        const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'vip_members'));
-        const members = [];
-        snap.forEach(d => members.push({ id: d.id, ...d.data() }));
-        members.sort((a, b) => (b.expiresAt || 0) - (a.expiresAt || 0));
-
-        if (members.length === 0) {
-          container.innerHTML = `<p class="text-xs text-slate-400">មិនទាន់មានសមាជិក VIP នៅឡើយទេ</p>`;
-          return;
-        }
-
-        container.innerHTML = members.map(m => {
-          const active = Number(m.expiresAt || 0) > Date.now();
-          const expStr = new Date(Number(m.expiresAt || 0)).toLocaleDateString('km-KH');
-          return `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-stone-200 bg-stone-50 text-xs">
-              <div class="min-w-0">
-                <p class="font-bold text-slate-800 truncate">${escapeHTML(m.email || m.id)}</p>
-                <p class="text-[11px] ${active ? 'text-emerald-700' : 'text-rose-600'}">
-                  ${active ? `👑 សកម្មរហូតដល់៖ ${expStr}` : `ផុតកំណត់៖ ${expStr}`}
-                </p>
-              </div>
-              <button type="button" onclick="revokeVipMember('${escapeHTML(m.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold shrink-0">
-                ដក VIP
-              </button>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        container.innerHTML = `<p class="text-xs text-rose-500">មិនអាចផ្ទុកបញ្ជី VIP បានទេ</p>`;
-      }
-    }
-
-    window.handleAdminGrantVip = async function(e) {
-      e.preventDefault();
-      if (!isAdmin || cloudWriteBlocked()) return;
-
-      const email = document.getElementById('vip-grant-email-input').value.trim().toLowerCase();
-      const months = Number(document.getElementById('vip-grant-months-select').value);
-      if (!email) return;
-
-      try {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'vip_members', email);
-        if (months <= 0) {
-          await deleteDoc(ref);
-          showToast(`បានដកសិទ្ធិ VIP ពី ${email}`);
-        } else {
-          const expiresAt = Date.now() + months * 30 * 24 * 60 * 60 * 1000;
-          await setDoc(ref, {
-            email,
-            months,
-            expiresAt,
-            updatedAt: Date.now()
-          }, { merge: true });
-          showToast(`បានបើក VIP រយៈពេល ${months} ខែ ជូន ${email}!`);
-        }
-        document.getElementById('vip-grant-email-input').value = '';
-        await loadVipMembersList();
-      } catch (err) {
-        console.error(err);
-        showToast('មានបញ្ហាក្នុងការកំណត់ VIP (' + (err.code || 'error') + ')');
-      }
-    };
-
-    window.revokeVipMember = async function(emailKey) {
-      if (!isAdmin || cloudWriteBlocked()) return;
-      try {
-        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_members', emailKey));
-        showToast(`បានដកសិទ្ធិ VIP ពី ${emailKey}`);
-        await loadVipMembersList();
-      } catch (err) {
-        showToast('ដកសិទ្ធិមិនបានទេ');
-      }
-    };
-
-    let confirmCallback = null;
-    function openConfirmModal(title, msg, onConfirm) {
+    function openConfirmModal(title, message, onConfirmCallback) {
       document.getElementById('confirm-modal-title').textContent = title;
-      document.getElementById('confirm-modal-msg').textContent = msg;
-      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal-msg').textContent = message;
+      const yesBtn = document.getElementById('confirm-modal-yes-btn');
+      yesBtn.onclick = async () => {
+        closeConfirmModal();
+        await onConfirmCallback();
+      };
       document.getElementById('confirm-modal').classList.remove('hidden');
     }
 
     window.closeConfirmModal = function() {
       document.getElementById('confirm-modal').classList.add('hidden');
-      confirmCallback = null;
     };
-
-    document.getElementById('confirm-modal-yes-btn').addEventListener('click', () => {
-      if (confirmCallback) confirmCallback();
-      closeConfirmModal();
-    });
 
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
@@ -5070,30 +4749,374 @@
         } else {
           openAdminLoginModal();
         }
+        return;
       }
+
       if (e.key === 'Escape') {
-        closeReaderProfileDropdown();
-        closeCopyrightModal();
-        closeReaderAuthModal();
-        closeAnalyticsModal();
-        closeVipUpgradeModal();
-        closeVipManagerModal();
-        closeAccountSecurityModal();
+        const legalModal = document.getElementById('copyright-modal');
+        if (legalModal && !legalModal.classList.contains('hidden')) {
+          closeCopyrightModal();
+          return;
+        }
+        const readerAuthModal = document.getElementById('reader-auth-modal');
+        if (readerAuthModal && !readerAuthModal.classList.contains('hidden')) {
+          closeReaderAuthModal();
+          return;
+        }
+        const dropdown = document.getElementById('reader-profile-dropdown');
+        if (dropdown && !dropdown.classList.contains('hidden')) {
+          closeReaderProfileDropdown();
+          return;
+        }
         if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
           closeConfirmModal();
-        } else if (!document.getElementById('admin-login-modal').classList.contains('hidden')) {
-          closeAdminLoginModal();
-        } else if (!document.getElementById('admin-settings-modal').classList.contains('hidden')) {
+          return;
+        }
+        if (!document.getElementById('admin-settings-modal').classList.contains('hidden')) {
           closeAdminSettingsModal();
-        } else if (!document.getElementById('book-editor-modal').classList.contains('hidden')) {
+          return;
+        }
+        if (!document.getElementById('admin-login-modal').classList.contains('hidden')) {
+          closeAdminLoginModal();
+          return;
+        }
+        if (!document.getElementById('book-editor-modal').classList.contains('hidden')) {
           closeBookEditorModal();
-        } else if (!document.getElementById('book-detail-modal').classList.contains('hidden')) {
+          return;
+        }
+        if (!document.getElementById('book-detail-modal').classList.contains('hidden')) {
           closeBookDetailModal();
-        } else if (!document.getElementById('reader-view').classList.contains('hidden')) {
+          return;
+        }
+        if (!document.getElementById('reader-view').classList.contains('hidden')) {
           closeReader();
         }
       }
     });
+
+    // ==========================================
+    // VIP MEMBERSHIP & KHQR PAYMENT LOGIC (RETRO CARD + DIRECT RECEIPT)
+    // ==========================================
+    let selectedVipMonths = 1;
+    let selectedVipPrice = 1.5;
+    let selectedVipLabel = '១ ខែ ($1.5)';
+
+    async function syncCurrentUserVipStatus() {
+      currentUserVipExpiresAt = 0;
+      if (!currentUser || currentUser.isAnonymous || !db) return;
+      const emailKey = (currentUser.email || '').trim().toLowerCase();
+      if (!emailKey) return;
+      try {
+        const vipSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', emailKey));
+        if (vipSnap.exists()) {
+          const data = vipSnap.data();
+          currentUserVipExpiresAt = Number(data.expiresAt) || 0;
+        }
+      } catch (err) {
+        console.warn('Could not check VIP status:', err);
+      }
+
+      const vipDropdownLabel = document.getElementById('dropdown-vip-status-label');
+      if (vipDropdownLabel) {
+        if (isUserActiveVip()) {
+          const expDate = new Date(currentUserVipExpiresAt).toLocaleDateString('km-KH');
+          vipDropdownLabel.textContent = isAdmin ? 'សមាជិក VIP (Admin)' : `សមាជិក VIP (${expDate})`;
+        } else {
+          vipDropdownLabel.textContent = 'ដំឡើងគណនី VIP';
+        }
+      }
+    }
+
+    window.selectVipPlan = function(months, price, label) {
+      selectedVipMonths = months;
+      selectedVipPrice = price;
+      selectedVipLabel = label;
+
+      document.querySelectorAll('.vip-plan-btn').forEach(card => {
+        const m = Number(card.getAttribute('data-vip-months'));
+        const pill = card.querySelector('.vip-select-pill');
+        const checkCircles = card.querySelectorAll('ul li span');
+
+        if (m === months) {
+          card.classList.remove('bg-[#f4efe6]', 'text-slate-900');
+          card.classList.add('bg-[#c83e2b]', 'text-white');
+          if (pill) {
+            pill.className = 'vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#f4efe6] text-slate-900 text-xs font-extrabold text-center transition';
+            pill.textContent = 'បានជ្រើសរើស ✓';
+          }
+          checkCircles.forEach(c => {
+            c.className = 'w-3.5 h-3.5 rounded-full bg-white/25 inline-flex items-center justify-center text-[9px]';
+          });
+        } else {
+          card.classList.remove('bg-[#c83e2b]', 'text-white');
+          card.classList.add('bg-[#f4efe6]', 'text-slate-900');
+          if (pill) {
+            pill.className = 'vip-select-pill mt-3 w-full py-2 rounded-xl border-2 border-slate-900 bg-[#1a1a1a] text-white text-xs font-extrabold text-center transition';
+            pill.textContent = 'ជ្រើសរើសគម្រោងនេះ';
+          }
+          checkCircles.forEach(c => {
+            c.className = 'w-3.5 h-3.5 rounded-full bg-[#c83e2b] text-white inline-flex items-center justify-center text-[9px]';
+          });
+        }
+      });
+
+      const priceLabel = document.getElementById('selected-vip-price-label');
+      if (priceLabel) priceLabel.textContent = `$${Number(price).toFixed(2)}`;
+    };
+
+    window.showVipPlansStep = function() {
+      document.getElementById('vip-step-checkout').classList.add('hidden');
+      document.getElementById('vip-step-plans').classList.remove('hidden');
+    };
+
+    window.showVipCheckoutStep = function() {
+      const priceLabel = document.getElementById('selected-vip-price-label');
+      if (priceLabel) priceLabel.textContent = `$${Number(selectedVipPrice).toFixed(2)}`;
+      document.getElementById('vip-step-plans').classList.add('hidden');
+      document.getElementById('vip-step-checkout').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    function compressReceiptImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleDirectVipReceiptSubmit = async function(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.isAnonymous || !currentUser.email) {
+        closeVipUpgradeModal();
+        openReaderAuthModal('login');
+        return;
+      }
+
+      const fileInput = document.getElementById('vip-receipt-file');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        showToast('សូមជ្រើសរើសរូបភាពវិក្កយបត្រជាមុន!');
+        return;
+      }
+
+      if (cloudWriteBlocked()) return;
+
+      const btn = document.getElementById('vip-receipt-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span>កំពុងផ្ញើវិក្កយបត្រ...</span>`;
+
+      try {
+        const receiptBase64 = await compressReceiptImage(file);
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'vip_requests'), {
+          uid: currentUser.uid,
+          email: currentUser.email.trim().toLowerCase(),
+          userName: currentUser.displayName || currentUser.email.split('@')[0],
+          months: selectedVipMonths,
+          price: selectedVipPrice,
+          planLabel: selectedVipLabel,
+          receiptImage: receiptBase64,
+          status: 'pending',
+          createdAt: Date.now()
+        });
+
+        fileInput.value = '';
+        closeVipUpgradeModal();
+        showToast('បានបញ្ជូនវិក្កយបត្រទៅ Admin រួចរាល់! សូមរង់ចាំការអនុម័ត');
+      } catch (err) {
+        console.error(err);
+        showToast('ផ្ញើវិក្កយបត្រមិនបានទេ (' + (err.code || 'error') + ')');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>បញ្ជូនវិក្កយបត្រទៅ Admin</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    window.openVipUpgradeModal = function() {
+      if (!currentUser || currentUser.isAnonymous) {
+        openReaderAuthModal('login');
+        showToast('សូមចូលគណនីជាមុនសិន ដើម្បីដំឡើង VIP');
+        return;
+      }
+      const emailDisplay = document.getElementById('vip-user-email-display');
+      if (emailDisplay) emailDisplay.textContent = currentUser.email || '—';
+      selectVipPlan(1, 1.5, '១ ខែ ($1.5)');
+      showVipPlansStep();
+      document.getElementById('vip-upgrade-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeVipUpgradeModal = function() {
+      document.getElementById('vip-upgrade-modal').classList.add('hidden');
+    };
+
+    window.openVipManagerModal = async function() {
+      if (!isAdmin) return;
+      document.getElementById('vip-manager-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      await loadVipMembersList();
+    };
+
+    window.closeVipManagerModal = function() {
+      document.getElementById('vip-manager-modal').classList.add('hidden');
+    };
+
+    async function loadVipMembersList() {
+      const listEl = document.getElementById('vip-members-list');
+      if (!listEl || !db) return;
+      try {
+        const reqSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'vip_requests'));
+        const pendingReqs = [];
+        reqSnap.forEach(d => {
+          const item = d.data();
+          if (item.status === 'pending') pendingReqs.push({ id: d.id, ...item });
+        });
+        pendingReqs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'vip_users'));
+        const members = [];
+        snap.forEach(d => members.push({ id: d.id, ...d.data() }));
+
+        let html = '';
+        if (pendingReqs.length > 0) {
+          html += `
+            <div class="mb-4 space-y-2">
+              <p class="text-xs font-extrabold text-rose-700">🔔 សំណើបង់ប្រាក់ថ្មីៗ (${toKhmerNum(pendingReqs.length)})</p>
+              ${pendingReqs.map(r => `
+                <div class="p-3 rounded-xl border border-rose-200 bg-rose-50/70 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-slate-900 truncate">${escapeHTML(r.email)}</p>
+                      <p class="text-[11px] text-rose-800 font-semibold">កញ្ចប់៖ ${escapeHTML(r.planLabel || '')}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="approveVipRequest('${r.id}', '${escapeHTML(r.email)}', ${Number(r.months) || 1})" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                        អនុម័ត ✓
+                      </button>
+                      <button type="button" onclick="rejectVipRequest('${r.id}')" class="px-2 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-slate-700 text-xs font-semibold">
+                        បដិសេធ
+                      </button>
+                    </div>
+                  </div>
+                  ${r.receiptImage ? `<img src="${r.receiptImage}" alt="Receipt" class="max-h-44 rounded-lg border border-stone-300 mx-auto object-contain bg-white" />` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        if (members.length === 0) {
+          html += '<p class="text-xs text-slate-500">មិនទាន់មានសមាជិក VIP នៅឡើយទេ។</p>';
+        } else {
+          html += members.map(m => {
+            const active = (Number(m.expiresAt) || 0) > Date.now();
+            const expStr = m.expiresAt ? new Date(m.expiresAt).toLocaleDateString('km-KH') : '—';
+            return `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-stone-200 bg-stone-50 text-xs">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 truncate">${escapeHTML(m.email || m.id)}</p>
+                  <p class="text-[11px] ${active ? 'text-emerald-700' : 'text-rose-600'}">
+                    ${active ? `សកម្មដល់ថ្ងៃទី ${expStr}` : 'ផុតកំណត់ / បិទ VIP'}
+                  </p>
+                </div>
+                <span class="px-2 py-0.5 rounded-md font-bold ${active ? 'bg-amber-100 text-amber-800' : 'bg-stone-200 text-slate-600'}">
+                  ${active ? '👑 VIP' : 'Free'}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+        listEl.innerHTML = html;
+      } catch (err) {
+        listEl.innerHTML = '<p class="text-xs text-rose-600">មិនអាចទាញបញ្ជី VIP បានទេ។</p>';
+      }
+    }
+
+    window.approveVipRequest = async function(reqId, email, months) {
+      if (!isAdmin || cloudWriteBlocked()) return;
+      const emailKey = email.trim().toLowerCase();
+      try {
+        const expiresAt = Date.now() + (months * 30 * 24 * 60 * 60 * 1000);
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', emailKey), {
+          email: emailKey,
+          months,
+          expiresAt,
+          updatedAt: Date.now()
+        });
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_requests', reqId), {
+          status: 'approved',
+          approvedAt: Date.now()
+        });
+        showToast(`បានបើក VIP (${months} ខែ) ឱ្យ ${emailKey}`);
+        await loadVipMembersList();
+      } catch (err) {
+        showToast('អនុម័តមិនបានទេ (' + (err.code || 'error') + ')');
+      }
+    };
+
+    window.rejectVipRequest = async function(reqId) {
+      if (!isAdmin || cloudWriteBlocked()) return;
+      try {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_requests', reqId), {
+          status: 'rejected'
+        });
+        showToast('បានបដិសេធសំណើ');
+        await loadVipMembersList();
+      } catch (err) {
+        showToast('មានបញ្ហា (' + (err.code || 'error') + ')');
+      }
+    };
+
+    window.handleAdminGrantVip = async function(e) {
+      e.preventDefault();
+      if (!isAdmin || cloudWriteBlocked()) return;
+      const email = document.getElementById('vip-grant-email-input').value.trim().toLowerCase();
+      const months = Number(document.getElementById('vip-grant-months-select').value);
+      if (!email) return;
+
+      try {
+        const expiresAt = months > 0 ? Date.now() + (months * 30 * 24 * 60 * 60 * 1000) : 0;
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', email), {
+          email,
+          months,
+          expiresAt,
+          updatedAt: Date.now()
+        });
+        document.getElementById('vip-grant-email-input').value = '';
+        showToast(months > 0 ? `បានបើក VIP (${months} ខែ) ឱ្យ ${email}` : `បានបិទ VIP របស់ ${email}`);
+        await syncCurrentUserVipStatus();
+        await loadVipMembersList();
+      } catch (err) {
+        console.error(err);
+        showToast('រក្សាទុកមិនបានទេ (' + (err.code || 'error') + ')');
+      }
+    };
 
     bootApplication();
   </script>
