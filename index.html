@@ -4862,9 +4862,8 @@
       if (window.lucide) lucide.createIcons();
 
       try {
-        const imageBase64 = await compressReceiptImage(file);
+                const imageBase64 = await compressReceiptImage(file);
         const res = await fetch('https://digitallibrarykh-vip.netlify.app/.netlify/functions/submit-vip', {
-
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
