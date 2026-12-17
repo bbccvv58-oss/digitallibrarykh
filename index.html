@@ -4938,12 +4938,16 @@
       btn.disabled = true;
       btn.innerHTML = `<span>កំពុងផ្ញើវិក្កយបត្រ...</span>`;
 
-      try {
+           try {
         const receiptBase64 = await compressReceiptImage(file);
+        const cleanEmail = currentUser.email.trim().toLowerCase();
+        const userName = currentUser.displayName || currentUser.email.split('@')[0];
+
+        // ១. រក្សាទុកក្នុង Firestore (សម្រាប់បង្ហាញរូបភាពលើផ្ទាំង Admin វេបសាយដូចមុន)
         await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'vip_requests'), {
           uid: currentUser.uid,
-          email: currentUser.email.trim().toLowerCase(),
-          userName: currentUser.displayName || currentUser.email.split('@')[0],
+          email: cleanEmail,
+          userName,
           months: selectedVipMonths,
           price: selectedVipPrice,
           planLabel: selectedVipLabel,
@@ -4952,10 +4956,29 @@
           createdAt: Date.now()
         });
 
+        // ២. ផ្ញើរូបភាពវិក្កយបត្រ និងប៊ូតុង Approve/Reject ទៅ Telegram Bot តាមរយៈ Netlify Function
+        try {
+          await fetch('https://digitallibrarykh.netlify.app/.netlify/functions/submit-vip', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: cleanEmail,
+              name: userName,
+              months: selectedVipMonths,
+              price: selectedVipPrice,
+              label: selectedVipLabel,
+              imageBase64: receiptBase64
+            })
+          });
+        } catch (tgErr) {
+          console.warn('Telegram notification error:', tgErr);
+        }
+
         fileInput.value = '';
         closeVipUpgradeModal();
         showToast('បានបញ្ជូនវិក្កយបត្រទៅ Admin រួចរាល់! សូមរង់ចាំការអនុម័ត');
       } catch (err) {
+
         console.error(err);
         showToast('ផ្ញើវិក្កយបត្រមិនបានទេ (' + (err.code || 'error') + ')');
       } finally {
