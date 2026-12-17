@@ -71,7 +71,23 @@ exports.handler = async (event) => {
 
     if (!tgRes.ok) {
       const errText = await tgRes.text();
-      throw new Error(`Telegram API Error: ${errText}`);
+      // Fallback: ផ្ញើសារអក្សរ + ប៊ូតុង Approve ទៅ Telegram ភ្លាម បើ sendPhoto បរាជ័យ
+      await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: process.env.TELEGRAM_ADMIN_CHAT_ID,
+          text: `👑 សំណើដំឡើង VIP ថ្មី!\n• Email: ${cleanEmail}\n${name ? `• ឈ្មោះ: ${name}\n` : ''}• កញ្ចប់: ${label} ($${price})\n• លេខសំណើ: ${reqRef.id}\n\n⚠️ (ផ្ញើរូបមិនបាន: ${errText})`,
+          reply_markup: {
+            inline_keyboard: [
+              [
+                { text: `✅ អនុម័ត VIP (${months} ខែ)`, callback_data: `approve:${reqRef.id}` },
+                { text: '❌ បដិសេធ', callback_data: `reject:${reqRef.id}` }
+              ]
+            ]
+          }
+        })
+      });
     }
 
     return {
