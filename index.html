@@ -4938,7 +4938,7 @@
       btn.disabled = true;
       btn.innerHTML = `<span>កំពុងផ្ញើវិក្កយបត្រ...</span>`;
 
-           try {
+            try {
         const receiptBase64 = await compressReceiptImage(file);
         const cleanEmail = currentUser.email.trim().toLowerCase();
         const userName = currentUser.displayName || currentUser.email.split('@')[0];
