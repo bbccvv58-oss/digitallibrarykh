@@ -12,86 +12,79 @@ const APP_ID = 'digitallibrary-4a135';
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
-    return { statusCode: 200, body: 'OK' };
+    return { statusCode: 405, body: 'Method Not Allowed' };
   }
 
   try {
     const update = JSON.parse(event.body || '{}');
     const callback = update.callback_query;
-    if (!callback || !callback.data) {
-      return { statusCode: 200, body: 'No callback' };
+    if (!callback) {
+      return { statusCode: 200, body: 'OK' };
     }
 
-    const adminChatId = String(process.env.TELEGRAM_ADMIN_CHAT_ID);
-    if (String(callback.from.id) !== adminChatId) {
-      return { statusCode: 200, body: 'Unauthorized' };
-    }
+    const [action, reqId] = (callback.data || '').split(':');
+    const chatId = callback.message.chat.id;
+    const messageId = callback.message.message_id;
+    const oldCaption = callback.message.caption || '';
 
-    const [action, requestId] = callback.data.split(':');
-    const reqRef = db.doc(`artifacts/${APP_ID}/public/data/vip_requests/${requestId}`);
+    const reqRef = db.doc(`artifacts/${APP_ID}/public/data/vip_requests/${reqId}`);
     const reqSnap = await reqRef.get();
 
     if (!reqSnap.exists) {
-      await answerCallback(callback.id, 'រកមិនឃើញសំណើនេះទេ!');
-      return { statusCode: 200, body: 'Not found' };
+      await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ callback_query_id: callback.id, text: 'រកមិនឃើញសំណើនេះទេ!' })
+      });
+      return { statusCode: 200, body: 'OK' };
     }
 
     const reqData = reqSnap.data();
-    const chatId = callback.message.chat.id;
-    const messageId = callback.message.message_id;
+    let statusText = '';
 
     if (action === 'approve') {
-      const months = Number(reqData.months) || 1;
-      const memberRef = db.doc(`artifacts/${APP_ID}/public/data/vip_members/${reqData.email}`);
-      const memberSnap = await memberRef.get();
-      const currentExp = memberSnap.exists ? Number(memberSnap.data().expiresAt || 0) : 0;
-      const baseTime = currentExp > Date.now() ? currentExp : Date.now();
-      const newExpiresAt = baseTime + months * 30 * 24 * 60 * 60 * 1000;
+      const vipRef = db.doc(`artifacts/${APP_ID}/public/data/vip_users/${reqData.email}`);
+      const vipSnap = await vipRef.get();
+      const now = Date.now();
+      const currentExpire = vipSnap.exists && vipSnap.data().expiresAt > now ? vipSnap.data().expiresAt : now;
+      const newExpire = currentExpire + reqData.months * 30 * 24 * 60 * 60 * 1000;
+      const paidAmount = Number(reqData.price || 0);
 
-      await memberRef.set(
-        {
-          email: reqData.email,
-          months,
-          expiresAt: newExpiresAt,
-          updatedAt: Date.now()
-        },
-        { merge: true }
-      );
+      await vipRef.set({
+        email: reqData.email,
+        isVip: true,
+        expiresAt: newExpire,
+        lastPaidAmount: paidAmount,
+        totalPaid: admin.firestore.FieldValue.increment(paidAmount),
+        updatedAt: now
+      }, { merge: true });
 
-      await reqRef.update({ status: 'approved', approvedAt: Date.now() });
-      await answerCallback(callback.id, `✅ បានបើក VIP ${months} ខែ ឱ្យ ${reqData.email}`);
-
-      const expDateStr = new Date(newExpiresAt).toLocaleDateString('en-GB');
-      await editCaption(
-        chatId,
-        messageId,
-        `✅ បានអនុម័ត VIP រួចរាល់!\n• Email: ${reqData.email}\n• កញ្ចប់: ${reqData.label}\n• ផុតកំណត់: ${expDateStr}`
-      );
+      await reqRef.update({ status: 'approved', approvedAt: now });
+      statusText = `\n\n✅ បានអនុម័ត VIP (${reqData.months} ខែ) • $${paidAmount.toFixed(2)} រួចរាល់!`;
     } else if (action === 'reject') {
       await reqRef.update({ status: 'rejected', rejectedAt: Date.now() });
-      await answerCallback(callback.id, '❌ បានបដិសេធសំណើ');
-      await editCaption(chatId, messageId, `❌ បានបដិសេធសំណើ VIP សម្រាប់៖ ${reqData.email}`);
+      statusText = `\n\n❌ បានបដិសេធសំណើនេះ!`;
     }
 
-    return { statusCode: 200, body: 'Done' };
+    await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/editMessageCaption`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        message_id: messageId,
+        caption: oldCaption + statusText
+      })
+    });
+
+    await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ callback_query_id: callback.id, text: 'ជោគជ័យ!' })
+    });
+
+    return { statusCode: 200, body: 'OK' };
   } catch (err) {
     console.error('telegram-webhook error:', err);
-    return { statusCode: 200, body: 'Error handled' };
+    return { statusCode: 200, body: 'OK' };
   }
 };
-
-async function answerCallback(callbackQueryId, text) {
-  await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ callback_query_id: callbackQueryId, text, show_alert: true })
-  });
-}
-
-async function editCaption(chatId, messageId, caption) {
-  await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/editMessageCaption`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, message_id: messageId, caption, reply_markup: { inline_keyboard: [] } })
-  });
-}
