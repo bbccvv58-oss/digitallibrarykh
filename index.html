@@ -1620,6 +1620,10 @@
             <span class="text-slate-500">ស្ថានភាពសមាជិក៖</span>
             <span id="sec-modal-vip-badge" class="px-2 py-0.5 rounded-md font-bold text-xs bg-stone-200 text-slate-700">សមាជិកធម្មតា</span>
           </div>
+          <div id="sec-modal-vip-price-row" class="hidden flex items-center justify-between">
+            <span class="text-slate-500">តម្លៃដែលបានបង់៖</span>
+            <span id="sec-modal-vip-price" class="font-bold text-emerald-700">—</span>
+          </div>
         </div>
 
         <!-- កែឈ្មោះបង្ហាញ (Display Name) -->
@@ -1699,6 +1703,9 @@
     let isAdmin = false;
     let isReaderAuthAnimating = false;
     let currentUserVipExpiresAt = 0;
+    let currentUserVipMonths = 0;
+    let currentUserVipPrice = null;
+
 
     localStorage.removeItem('khmer_lib_admin_pass');
     sessionStorage.removeItem('khmer_lib_is_admin');
@@ -1875,6 +1882,8 @@
       const emailEl = document.getElementById('sec-modal-email');
       const providerEl = document.getElementById('sec-modal-provider');
       const vipBadgeEl = document.getElementById('sec-modal-vip-badge');
+      const vipPriceRowEl = document.getElementById('sec-modal-vip-price-row');
+      const vipPriceEl = document.getElementById('sec-modal-vip-price');
       const nameInputEl = document.getElementById('sec-modal-name-input');
       const pwdBoxEl = document.getElementById('sec-modal-password-box');
 
@@ -1896,8 +1905,25 @@
           vipBadgeEl.className = 'px-2 py-0.5 rounded-md font-bold text-xs bg-stone-200 text-slate-700';
         }
       }
+      if (vipPriceRowEl && vipPriceEl) {
+        if (!isAdmin && currentUserVipExpiresAt > Date.now()) {
+          const planPriceMap = { 1: 1.5, 3: 3, 18: 15, 36: 25 };
+          const paidAmount = currentUserVipPrice !== null
+            ? currentUserVipPrice
+            : (planPriceMap[currentUserVipMonths] ?? null);
 
+          if (paidAmount !== null) {
+            vipPriceEl.textContent = `$${Number(paidAmount).toFixed(2)}${currentUserVipMonths ? ` (${currentUserVipMonths} ខែ)` : ''}`;
+            vipPriceRowEl.classList.remove('hidden');
+          } else {
+            vipPriceRowEl.classList.add('hidden');
+          }
+        } else {
+          vipPriceRowEl.classList.add('hidden');
+        }
+      }
       if (pwdBoxEl) {
+
         pwdBoxEl.classList.toggle('hidden', isGoogle);
       }
 
@@ -4810,6 +4836,8 @@
 
     async function syncCurrentUserVipStatus() {
       currentUserVipExpiresAt = 0;
+      currentUserVipMonths = 0;
+      currentUserVipPrice = null;
       if (!currentUser || currentUser.isAnonymous || !db) return;
       const emailKey = (currentUser.email || '').trim().toLowerCase();
       if (!emailKey) return;
@@ -4818,8 +4846,12 @@
         if (vipSnap.exists()) {
           const data = vipSnap.data();
           currentUserVipExpiresAt = Number(data.expiresAt) || 0;
+          currentUserVipMonths = Number(data.months) || 0;
+          currentUserVipPrice = data.lastPaidAmount ?? data.price ?? data.totalPaid ?? null;
+          if (currentUserVipPrice !== null) currentUserVipPrice = Number(currentUserVipPrice);
         }
       } catch (err) {
+
         console.warn('Could not check VIP status:', err);
       }
 
