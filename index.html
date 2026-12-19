@@ -4297,35 +4297,96 @@
 
       const fetchUrl = normalizeGitHubRawUrl(chapter.githubUrl || chapter.contentUrl || '');
 
+      // បំប្លែង GitHub Raw URL ទៅជា R2 fileKey (ឧ. "Mindset/ch1.txt")
+      function extractR2FileKey(url) {
+        if (!url) return '';
+        const rawMatch = url.match(/^https?:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\/(.+)$/);
+        if (rawMatch) return decodeURIComponent(rawMatch[1]);
+        if (!/^https?:\/\//i.test(url)) return decodeURIComponent(url.replace(/^\/+/, ''));
+        return '';
+      }
+
+      async function getR2SignedUrl(fileKey) {
+        if (!currentUser || currentUser.isAnonymous) {
+          throw new Error('សូមចូលគណនី (Login) ជាមុនសិន!');
+        }
+        const idToken = await currentUser.getIdToken();
+        const apiRes = await fetch('https://digitallibrarykh.netlify.app/.netlify/functions/get-book', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+          },
+          body: JSON.stringify({ fileKey })
+        });
+        const data = await apiRes.json();
+        if (!apiRes.ok) {
+          throw new Error(data.error || 'មិនអាចទាញយកឯកសារពី Cloudflare R2 បានទេ');
+        }
+        return data.url;
+      }
+
       let rawText = chapter.content || '';
-      if (fetchUrl) {
+      if (fetchUrl || chapter.r2Key) {
         contentContainer.innerHTML = `
           <div class="flex items-center justify-center gap-2.5 py-12 opacity-70 text-base">
             <span class="inline-block w-5 h-5 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin"></span>
-            <span>កំពុងទាញយកអត្ថបទពី GitHub...</span>
+            <span>កំពុងទាញយកអត្ថបទ...</span>
           </div>
         `;
         try {
-          const response = await fetch(fetchUrl);
+          let targetUrl = fetchUrl;
+          const r2Key = chapter.r2Key || extractR2FileKey(fetchUrl);
+
+          // បើជាជំពូក VIP ហើយអ្នកប្រើមានសិទ្ធិ VIP -> ទាញយកតាម Cloudflare R2 (get-book.js)
+          if (lockMode === 'vip' && canReadChapter(chapter) && r2Key) {
+            targetUrl = await getR2SignedUrl(r2Key);
+          }
+
+          const response = await fetch(targetUrl);
           if (!response.ok) {
             throw new Error(`HTTP ${response.status}`);
           }
           rawText = await response.text();
         } catch (err) {
-          console.error("Failed to fetch GitHub Raw URL:", err);
-          contentContainer.innerHTML = `
-            <div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-sm space-y-2">
-              <p class="font-bold">មិនអាចទាញយកអត្ថបទពីតំណភ្ជាប់ GitHub បានទេ!</p>
-              <p class="text-xs opacity-85">សូមពិនិត្យមើលថាតើតំណភ្ជាប់ <strong>GitHub Raw URL</strong> ត្រឹមត្រូវ ឬ Repository ជា Public ដែរឬទេ។</p>
-              <p class="text-xs font-mono break-all opacity-75">${escapeHTML(fetchUrl)}</p>
-            </div>
-          `;
-          lockGateEl.classList.add('hidden');
-          saveReadingProgress(activeReaderBook.id, activeChapterIndex);
-          updateReadingProgress();
-          return;
+          console.error("Failed to fetch chapter:", err);
+          // Fallback: បើ R2 មិនទាន់ដើរ សាកទាញពី GitHub URL ចាស់សិន
+          if (fetchUrl && lockMode === 'vip') {
+            try {
+              const fallbackRes = await fetch(fetchUrl);
+              if (fallbackRes.ok) {
+                rawText = await fallbackRes.text();
+              } else {
+                throw err;
+              }
+            } catch (_) {
+              contentContainer.innerHTML = `
+                <div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-sm space-y-2">
+                  <p class="font-bold">មិនអាចទាញយកអត្ថបទបានទេ!</p>
+                  <p class="text-xs opacity-85">${escapeHTML(err.message || '')}</p>
+                </div>
+              `;
+              lockGateEl.classList.add('hidden');
+              saveReadingProgress(activeReaderBook.id, activeChapterIndex);
+              updateReadingProgress();
+              return;
+            }
+          } else {
+            contentContainer.innerHTML = `
+              <div class="p-5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-sm space-y-2">
+                <p class="font-bold">មិនអាចទាញយកអត្ថបទបានទេ!</p>
+                <p class="text-xs opacity-85">សូមពិនិត្យមើលតំណភ្ជាប់ ឬសិទ្ធិ VIP របស់អ្នក។</p>
+                <p class="text-xs font-mono break-all opacity-75">${escapeHTML(fetchUrl)}</p>
+              </div>
+            `;
+            lockGateEl.classList.add('hidden');
+            saveReadingProgress(activeReaderBook.id, activeChapterIndex);
+            updateReadingProgress();
+            return;
+          }
         }
       }
+
 
       const paragraphs = splitTextToParagraphs(rawText);
 
