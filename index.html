@@ -5188,6 +5188,26 @@
         const expiresAt = Date.now() + (months * 30 * 24 * 60 * 60 * 1000);
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', emailKey), {
           email: emailKey,
+                  await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', emailKey), {
+          email: emailKey,
+          isVip: true,
+          months,
+          expiresAt,
+          updatedAt: Date.now()
+        });
+```[cite: 10]
+
+### ២. ក្នុង `window.handleAdminGrantVip` (នៅក្រោមបន្ទាត់ `5219`)
+រំកិលចុះបន្តិចទៀត រកបន្ទាត់ `setDoc(...)` នៅក្នុង `window.handleAdminGrantVip` រួចបន្ថែម **`isVip: months > 0,`** នៅខាងក្រោម `email,` ដូចខាងក្រោម៖
+```javascript
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'vip_users', email), {
+          email,
+          isVip: months > 0,
+          months,
+          expiresAt,
+          updatedAt: Date.now()
+        });
+
           months,
           expiresAt,
           updatedAt: Date.now()
